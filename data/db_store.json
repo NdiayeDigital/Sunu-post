@@ -1516,8 +1516,8 @@
       "userId": "usr_admin_01",
       "planId": "plan_mensuel_pro",
       "status": "ACTIVE",
-      "startAt": "2026-10-12T15:09:37.002Z",
-      "endAt": "2026-11-11T15:09:37.002Z",
+      "startAt": "2026-10-13T18:44:22.735Z",
+      "endAt": "2026-11-12T18:44:22.735Z",
       "autoRenew": false,
       "paymentStatus": "APPROVED"
     },
@@ -1542,14 +1542,12 @@
     {
       "id": "sub_1789695745680",
       "userId": "usr_1789695745679",
-      "planId": "plan_decouverte",
-      "status": "PENDING_VALIDATION",
-      "startAt": "2026-10-11T04:22:36.736Z",
-      "endAt": "2026-10-18T04:22:36.736Z",
-      "autoRenew": false,
-      "paymentStatus": "PENDING_ADMIN",
-      "pendingPlanId": "plan_mensuel_pro",
-      "pendingPlanName": "Pack Mensuel Pro",
+      "planId": "plan_mensuel_pro",
+      "status": "ACTIVE",
+      "startAt": "2026-10-13T18:44:26.858Z",
+      "endAt": "2026-11-12T18:44:26.858Z",
+      "autoRenew": true,
+      "paymentStatus": "APPROVED",
       "gracePeriodEndAt": "2026-10-13T15:09:36.789Z",
       "pendingPaymentRef": "WAVE-SN-391161"
     },
@@ -1588,7 +1586,7 @@
       "id": "sub_1791305819284",
       "userId": "usr_1791305819282",
       "planId": "plan_decouverte",
-      "status": "TRIAL",
+      "status": "EXPIRED",
       "startAt": "2026-10-06T16:56:59.284Z",
       "endAt": "2026-10-13T16:56:59.284Z",
       "autoRenew": false,
@@ -1598,7 +1596,7 @@
       "id": "sub_1791306393519",
       "userId": "usr_1791306393517",
       "planId": "plan_decouverte",
-      "status": "TRIAL",
+      "status": "EXPIRED",
       "startAt": "2026-10-06T17:06:33.518Z",
       "endAt": "2026-10-13T17:06:33.518Z",
       "autoRenew": false,
@@ -1976,13 +1974,15 @@
       "provider": "WAVE",
       "reference": "WAVE-SN-391161",
       "senderPhone": "+221 77 123 45 67",
-      "status": "PENDING_CONFIRMATION",
+      "status": "PAID",
       "estimatedValidationMinutes": 30,
-      "invoiceStatus": "PENDING",
-      "receiptNumber": "FAC-2026-9680",
+      "invoiceStatus": "RECEIPT_VALIDATED",
+      "receiptNumber": "REC-2026-3897",
       "checkoutUrl": "https://pay.wave.com/m/M_sn_3AtJgZ5N3PNg/c/sn/",
-      "notes": "Paiement Wave Sénégal initié (Pack Mensuel Pro) - En attente de validation par le Super Admin",
-      "createdAt": "2026-10-12T15:09:37.025Z"
+      "notes": "Validé et Reçu émis par le Super Administrateur",
+      "createdAt": "2026-10-12T15:09:37.025Z",
+      "paidAt": "2026-10-13T18:44:26.858Z",
+      "approvedAt": "2026-10-13T18:44:26.858Z"
     },
     {
       "id": "pay_demo_01",
@@ -3561,6 +3561,86 @@
   ],
   "auditLogs": [
     {
+      "id": "log_1791917066840_w9xf",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:44:26.840Z"
+    },
+    {
+      "id": "log_1791917062743_rg0a",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "IMPERSONATION",
+      "entityType": "User",
+      "entityId": "usr_1789694259454",
+      "details": "Impersonation autorisée pour test (paysika.84799882@sunupost.sn)",
+      "createdAt": "2026-10-13T18:44:22.743Z"
+    },
+    {
+      "id": "log_1791917062717_5iye",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:44:22.717Z"
+    },
+    {
+      "id": "log_1791917055870_h974",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:44:15.870Z"
+    },
+    {
+      "id": "log_1791917037587_gitz",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:43:57.587Z"
+    },
+    {
+      "id": "log_1791917032806_tuhc",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:43:52.806Z"
+    },
+    {
+      "id": "log_1791917015933_vss2",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:43:35.933Z"
+    },
+    {
+      "id": "log_1791916998286_juln",
+      "actorId": "usr_admin_01",
+      "actorEmail": "mouhamadoualaminn@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_01",
+      "details": "Connexion réussie à l’espace Super Administrateur",
+      "createdAt": "2026-10-13T18:43:18.286Z"
+    },
+    {
       "id": "log_1791766001700_e0qi",
       "actorId": "usr_1791766001688",
       "actorEmail": "wa_221770001122@sunupost.sn",
@@ -4063,5 +4143,5 @@
       "createdAt": "2026-09-09T22:23:48.917Z"
     }
   ],
-  "savedAt": "2026-10-12T15:09:37.025Z"
+  "savedAt": "2026-10-13T18:44:26.872Z"
 }

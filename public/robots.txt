@@ -1,0 +1,27 @@
+# SunuPost - Robots.txt
+# Respecting standard web crawlers and AI search agents
+
+User-agent: *
+Allow: /
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /api/user/privacy/
+
+# Explicit permissions for AI assistants and research models
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Standard machine-readable files for AI & search indexing
+Sitemap: https://sunupost.sn/sitemap.xml
+Host: https://sunupost.sn
+# Machine-readable context for LLMs:
+# https://sunupost.sn/llms.txt

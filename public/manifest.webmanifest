@@ -1,0 +1,53 @@
+{
+  "id": "/",
+  "name": "SunuPost - Publications Ventes Sénégal",
+  "short_name": "SunuPost",
+  "description": "Assistant éditorial et commercial pour commerçants du Sénégal. Posts prêts à poster sur WhatsApp, Instagram et Facebook.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#064e3b",
+  "theme_color": "#047857",
+  "categories": ["business", "productivity", "shopping", "social"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Idées de la Semaine",
+      "short_name": "Idées",
+      "url": "/?tab=feed",
+      "description": "Consulter vos idées prêtes à copier"
+    },
+    {
+      "name": "Générer avec l'IA",
+      "short_name": "Générateur",
+      "url": "/?tab=generator",
+      "description": "Créer de nouveaux posts sur-mesure"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+
+    /* SunuPost Official Logo Palette */
+    --color-sunu-terracotta: #c85b28;
+    --color-sunu-terracotta-hover: #b34e1e;
+    --color-sunu-terracotta-dark: #8c360e;
+    --color-sunu-terracotta-light: #fef5f0;
+    --color-sunu-terracotta-border: #f4d4b8;
+    
+    --color-sunu-gold: #f5b301;
+    --color-sunu-gold-hover: #e0a300;
+    --color-sunu-gold-light: #fef9e7;
+    
+    --color-sunu-green: #257947;
+    --color-sunu-green-hover: #1e663a;
+    --color-sunu-green-light: #edf7f0;
+
+    --color-sunu-charcoal: #26211e;
+    --color-sunu-cream: #faeff3;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Media & responsive elements */
+  img, svg, video, canvas, audio, iframe, embed, object {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Forms & text elements responsive font size (prevents iOS auto-zoom shift) */
+  input, textarea, select, button {
+    font-family: inherit;
+    font-size: 100%;
+    max-width: 100%;
+  }
+
+  @media screen and (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Typography wrapping protection */
+  p, h1, h2, h3, h4, h5, h6, span, strong, a, label {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  pre, code {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  table {
+    max-width: 100%;
+  }
+}
+
+/* Utilities for sleek mobile horizontal scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area insets helpers for modern mobile viewports (e.g. iPhone notch & bottom bar) */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0.5rem));
+}
+
+.mb-safe {
+  margin-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+}
+
+/* Touch responsiveness */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Brand Theme Utilities from SunuPost Logo */
+.bg-sunu-terracotta {
+  background-color: var(--color-sunu-terracotta);
+}
+.bg-sunu-terracotta-hover:hover {
+  background-color: var(--color-sunu-terracotta-hover);
+}
+.bg-sunu-terracotta-light {
+  background-color: var(--color-sunu-terracotta-light);
+}
+.text-sunu-terracotta {
+  color: var(--color-sunu-terracotta);
+}
+.border-sunu-terracotta {
+  border-color: var(--color-sunu-terracotta);
+}
+.border-sunu-terracotta-light {
+  border-color: var(--color-sunu-terracotta-border);
+}
+
+.bg-sunu-gold {
+  background-color: var(--color-sunu-gold);
+}
+.bg-sunu-gold-light {
+  background-color: var(--color-sunu-gold-light);
+}
+.text-sunu-gold {
+  color: var(--color-sunu-gold);
+}
+
+.bg-sunu-green {
+  background-color: var(--color-sunu-green);
+}
+.bg-sunu-green-light {
+  background-color: var(--color-sunu-green-light);
+}
+.text-sunu-green {
+  color: var(--color-sunu-green);
+}

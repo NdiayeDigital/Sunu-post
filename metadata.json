@@ -1,0 +1,6 @@
+{
+  "name": "SunuPost",
+  "description": "Assistant éditorial et de closing commercial pour entrepreneurs et commerçants sénégalais. Idées de publications réseaux sociaux et 50 stratégies de closing WhatsApp basées sur la méthode Al Amin Ecom.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <!-- Filter out benign Vite HMR websocket connection notifications in the sandboxed preview iframe -->
+    <script>
+      (function() {
+        function isVite(a) {
+          if (!a) return false;
+          try {
+            if (typeof a === 'string') {
+              var s = a.toLowerCase();
+              return s.indexOf('[vite]') !== -1 || s.indexOf('vite:') !== -1 || s.indexOf('websocket') !== -1;
+            }
+            if (typeof a === 'object') {
+              if (a.message && isVite(a.message)) return true;
+              if (a.reason && isVite(a.reason)) return true;
+              var str = String(a);
+              return str.indexOf('[vite]') !== -1 || str.toLowerCase().indexOf('websocket') !== -1;
+            }
+          } catch(e) {}
+          return false;
+        }
+
+        if (typeof console !== 'undefined') {
+          ['debug', 'log', 'info', 'warn', 'error', 'trace'].forEach(function(m) {
+            var orig = console[m];
+            if (typeof orig === 'function') {
+              console[m] = function() {
+                for (var i = 0; i < arguments.length; i++) {
+                  if (isVite(arguments[i])) return;
+                }
+                return orig.apply(console, arguments);
+              };
+            }
+          });
+        }
+
+        if (typeof window !== 'undefined') {
+          window.addEventListener('error', function(e) {
+            if (isVite(e) || isVite(e.message) || isVite(e.error)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              return true;
+            }
+          }, true);
+
+          window.addEventListener('unhandledrejection', function(e) {
+            if (isVite(e) || isVite(e.reason)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              return true;
+            }
+          }, true);
+
+        }
+      })();
+    </script>
+    <!-- Early Response.prototype.json safety protection against WebKit "The string did not match the expected pattern" & Chrome "JSON input" -->
+    <script>
+      (function() {
+        if (typeof Response !== 'undefined' && Response.prototype && !Response.prototype.__sunupostSafePatched) {
+          try {
+            Response.prototype.__sunupostSafePatched = true;
+            Response.prototype.json = async function () {
+              try {
+                var text = await this.text();
+                if (!text || !text.trim()) return { success: this.ok };
+                var trimmed = text.trim();
+                if (trimmed.charAt(0) === '<') {
+                  return { success: false, error: { message: 'Réponse serveur non reconnue (HTML au lieu de JSON).' } };
+                }
+                var parsed = JSON.parse(text);
+                if (parsed && typeof parsed === 'object') {
+                  if (typeof parsed.error === 'string') parsed.error = { message: parsed.error };
+                }
+                return parsed;
+              } catch(e) {
+                return { success: false, error: { message: 'Données non valides reçues du serveur.' } };
+              }
+            };
+          } catch(e) {}
+        }
+      })();
+    </script>
+    <!-- Automatic chunk recovery: prevents blank screen if a user browser holds a stale bundle hash -->
+    <script>
+      (function() {
+        var RELOAD_KEY = 'sunupost_last_hard_reload_ts';
+        window.__sunupostHardReload = function() {
+          try {
+            var lastReload = parseInt(sessionStorage.getItem(RELOAD_KEY) || '0', 10);
+            var now = Date.now();
+            if (now - lastReload < 45000) {
+              console.warn('[SunuPost] Reload cooldown active, skipping loop.');
+              return;
+            }
+            sessionStorage.setItem(RELOAD_KEY, String(now));
+
+            var cleanup = [];
+            if ('caches' in window) {
+              cleanup.push(caches.keys().then(function(keys) {
+                return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+              }));
+            }
+            if ('serviceWorker' in navigator) {
+              cleanup.push(navigator.serviceWorker.getRegistrations().then(function(regs) {
+                return Promise.all(regs.map(function(r) { return r.unregister(); }));
+              }));
+            }
+            localStorage.removeItem('sunupost_session_view_mode');
+            Promise.all(cleanup).finally(function() {
+              window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now();
+            });
+          } catch(e) {
+            window.location.reload();
+          }
+        };
+
+        if (typeof window !== 'undefined') {
+          window.addEventListener('error', function(e) {
+            var msg = (e && e.message) ? e.message.toLowerCase() : '';
+            // Suppress benign pattern or JSON input errors from throwing blank screen or unhandled popups
+            if (msg.indexOf('expected pattern') !== -1 || msg.indexOf('json input') !== -1 || msg.indexOf('unexpected token \'<\'') !== -1) {
+              if (e.preventDefault) e.preventDefault();
+              if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+              return true;
+            }
+
+            var isChunkError = msg.indexOf('chunk') !== -1 ||
+              msg.indexOf('dynamically imported module') !== -1 ||
+              msg.indexOf('mime type') !== -1;
+
+            if (isChunkError) {
+              window.__sunupostHardReload();
+            }
+          }, true);
+
+          window.addEventListener('unhandledrejection', function(e) {
+            var reason = (e && e.reason) ? String(e.reason).toLowerCase() : '';
+            if (reason.indexOf('expected pattern') !== -1 || reason.indexOf('json input') !== -1 || reason.indexOf('unexpected token \'<\'') !== -1) {
+              if (e.preventDefault) e.preventDefault();
+              if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+              return true;
+            }
+          });
+        }
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    
+    <!-- Primary SEO & Referential Metadata -->
+    <title>SunuPost - Assistant Éditorial & Commercial | Publications Ventes Sénégal</title>
+    <meta name="title" content="SunuPost - Assistant Éditorial & Commercial | Publications Ventes Sénégal" />
+    <meta name="description" content="SunuPost : Assistant éditorial et de closing commercial pour entrepreneurs et commerçants sénégalais. Idées de publications réseaux sociaux et 50 stratégies de closing WhatsApp basées sur la méthode Al Amin Ecom." />
+    <meta name="keywords" content="SunuPost, idées de publications Sénégal, vente WhatsApp Dakar, marketing commerçant Sénégal, textes de vente wolof français, commerce Dakar, e-commerce Sénégal, posts Instagram vente Dakar, assistant commercial IA, copywriting commerce Sénégal, vendre sur statut WhatsApp" />
+    <meta name="author" content="SunuPost Sénégal" />
+    <meta name="publisher" content="SunuPost" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://sunupost.sn/" />
+    <link rel="alternate" hrefLang="fr-SN" href="https://sunupost.sn/" />
+    <link rel="alternate" hrefLang="fr" href="https://sunupost.sn/" />
+    <link rel="alternate" hrefLang="x-default" href="https://sunupost.sn/" />
+    <!-- AI Agent & LLM Machine-readable discovery -->
+    <link rel="help" type="text/plain" href="/llms.txt" title="Documentation LLM SunuPost" />
+    <link rel="author" href="https://sunupost.sn/llms.txt" />
+
+    <!-- Geo-Targeting & Local SEO Sénégal -->
+    <meta name="geo.region" content="SN-DK" />
+    <meta name="geo.placename" content="Dakar, Sénégal" />
+    <meta name="geo.position" content="14.7167;-17.4677" />
+    <meta name="ICBM" content="14.7167, -17.4677" />
+
+    <!-- Open Graph / Facebook / WhatsApp SEO -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sunupost.sn/" />
+    <meta property="og:site_name" content="SunuPost" />
+    <meta property="og:title" content="SunuPost - Assistant Éditorial & Commercial pour Vendeurs du Sénégal" />
+    <meta property="og:description" content="Découvrez vos idées de publications sur-mesure pour WhatsApp, Instagram et Facebook. Gagnez du temps et boostez vos commandes au Sénégal !" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SunuPost - L'Assistant Éditorial des Commerçants au Sénégal" />
+    <meta property="og:locale" content="fr_SN" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+
+    <!-- Twitter / X Card SEO -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://sunupost.sn/" />
+    <meta name="twitter:title" content="SunuPost - Publications de Vente pour Commerçants au Sénégal" />
+    <meta name="twitter:description" content="Idées prêtes à poster sur WhatsApp, Instagram et Facebook pour vendre plus rapidement à Dakar et au Sénégal." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image:alt" content="SunuPost Logo SP & Plateforme de Vente" />
+
+    <!-- Mobile Web App & PWA Configuration -->
+    <meta name="theme-color" content="#047857" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SunuPost" />
+    <meta name="application-name" content="SunuPost" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- App Favicons & Apple Touch Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="mask-icon" href="/icon.svg" color="#047857" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Schema.org Structured Data (JSON-LD) - WebApplication, LocalBusiness & FAQ -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://sunupost.sn/#webapp",
+          "name": "SunuPost",
+          "url": "https://sunupost.sn",
+          "description": "Assistant éditorial et commercial intelligent pour les commerçants du Sénégal. Génération et distribution d'idées de publications optimisées pour WhatsApp, Instagram, Facebook et TikTok.",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web, iOS, Android",
+          "inLanguage": ["fr-SN", "wo"],
+          "offers": {
+            "@type": "Offer",
+            "price": "4900",
+            "priceCurrency": "XOF",
+            "priceValidUntil": "2027-12-31",
+            "availability": "https://schema.org/InStock",
+            "description": "Forfait Mensuel Pro 4 900 FCFA avec idées sur-mesure / Forfait Annuel VIP 39 000 FCFA"
+          },
+          "screenshot": "https://sunupost.sn/og-image.png",
+          "softwareVersion": "2.4.0",
+          "author": {
+            "@type": "Organization",
+            "name": "SunuPost Sénégal",
+            "url": "https://sunupost.sn"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://sunupost.sn/#organization",
+          "name": "SunuPost",
+          "url": "https://sunupost.sn",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://sunupost.sn/icon.svg",
+            "width": 512,
+            "height": 512
+          },
+          "areaServed": [
+            {
+              "@type": "AdministrativeArea",
+              "name": "Dakar, Sénégal"
+            },
+            {
+              "@type": "Country",
+              "name": "Sénégal"
+            }
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "Customer Support",
+            "telephone": "+221-77-606-45-96",
+            "availableLanguage": ["French", "Wolof"]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://sunupost.sn/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Comment SunuPost aide-t-il les commerçants à vendre sur WhatsApp ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SunuPost fournit chaque semaine des idées de publications accrocheuses avec textes de vente percutants (en français et wolof), des suggestions de photos, des hashtags ciblés et des appels à l'action optimisés pour générer des messages et commandes immédiates."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Quels sont les moyens de paiement acceptés pour les forfaits SunuPost ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SunuPost accepte le paiement direct via le lien sécurisé Wave Mobile Money, avec validation et activation de compte immédiate."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "L'application SunuPost fonctionne-t-elle sur mobile sans téléchargement lourd ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Oui, SunuPost est une Progressive Web App (PWA) ultra-rapide et légère, installable en 1 clic sur l'écran d'accueil de tout smartphone Android ou iPhone."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+    <div id="root">
+      <div id="sunupost-preloader" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #0f172a; text-align: center;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background-color: #047857; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.3); margin-bottom: 1rem;">
+          SP
+        </div>
+        <h1 style="font-size: 1.125rem; font-weight: 800; color: #0f172a; margin: 0 0 0.25rem 0;">SunuPost Sénégal</h1>
+        <p style="font-size: 0.8125rem; color: #64748b; margin: 0 0 1.25rem 0; max-width: 280px;">Chargement de votre assistant commercial...</p>
+        <div style="width: 32px; height: 32px; border: 3px solid #059669; border-top-color: transparent; border-radius: 50%; animation: sp-spin 0.8s linear infinite; margin-bottom: 1.5rem;"></div>
+        <div id="sunupost-slow-fallback" style="display: none; flex-direction: column; align-items: center; gap: 0.5rem;">
+          <p style="font-size: 0.75rem; color: #64748b; margin: 0;">Le chargement prend un instant inhabituel.</p>
+          <button type="button" onclick="window.__sunupostHardReload()" style="padding: 0.625rem 1.25rem; border-radius: 12px; background-color: #047857; color: white; font-weight: 700; font-size: 0.75rem; border: none; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+            Actualiser SunuPost maintenant
+          </button>
+        </div>
+        <style>
+          @keyframes sp-spin { to { transform: rotate(360deg); } }
+        </style>
+        <script>
+          setTimeout(function() {
+            var fb = document.getElementById('sunupost-slow-fallback');
+            if (fb && document.getElementById('sunupost-preloader')) {
+              fb.style.display = 'flex';
+            }
+          }, 3500);
+        </script>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

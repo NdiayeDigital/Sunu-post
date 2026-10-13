@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <!-- Terracotta / Warm African Ochre Gradient -->
+    <linearGradient id="terracottaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cf5f2b" />
+      <stop offset="100%" stop-color="#b94f20" />
+    </linearGradient>
+  </defs>
+
+  <!-- Circular background badge -->
+  <circle cx="500" cy="500" r="465" fill="url(#terracottaGrad)" />
+
+  <!-- Diagonal Connector (TL to BR) -->
+  <line x1="335" y1="360" x2="675" y2="655" stroke="#e3a793" stroke-width="15" stroke-linecap="round" />
+
+  <!-- Perimeter Connectors -->
+  <!-- Top bar -->
+  <line x1="335" y1="360" x2="680" y2="340" stroke="#faeff3" stroke-width="14" stroke-linecap="round" />
+  <!-- Left bar -->
+  <line x1="335" y1="360" x2="310" y2="660" stroke="#faeff3" stroke-width="14" stroke-linecap="round" />
+  <!-- Bottom bar -->
+  <line x1="310" y1="660" x2="685" y2="660" stroke="#faeff3" stroke-width="14" stroke-linecap="round" />
+  <!-- Right bar -->
+  <line x1="680" y1="340" x2="685" y2="660" stroke="#faeff3" stroke-width="14" stroke-linecap="round" />
+
+  <!-- Secondary subtle offset frame layer matching the artwork -->
+  <polyline points="390,346 690,336 690,670 635,670" fill="none" stroke="#faeff3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- 4 Characteristic Network Nodes -->
+  <!-- Top-Right: Yellow / Gold -->
+  <circle cx="690" cy="336" r="70" fill="#f5b301" />
+  <!-- Bottom-Right: Senegal Green -->
+  <circle cx="688" cy="662" r="70" fill="#257947" />
+  <!-- Top-Left: Warm Soft Cream/White -->
+  <circle cx="335" cy="360" r="70" fill="#faeff3" />
+  <!-- Bottom-Left: Warm Soft Cream/White -->
+  <circle cx="310" cy="660" r="70" fill="#faeff3" />
+</svg>

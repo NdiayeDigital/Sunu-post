@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'mouhamadoualaminn@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'name', 'role', 'status', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.email is string && data.email.size() > 3 && data.email.size() <= 256 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 128 &&
+        data.role is string && (data.role == 'ENTREPRENEUR' || data.role == 'ADMIN') &&
+        data.status is string && (data.status == 'PENDING' || data.status == 'ACTIVE' || data.status == 'SUSPENDED' || data.status == 'DELETED') &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 64)) &&
+        (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 64)) &&
+        (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 64)) &&
+        (!('commercialCode' in data) || (data.commercialCode is string && data.commercialCode.size() <= 64)) &&
+        (!('initialPassword' in data) || (data.initialPassword is string && data.initialPassword.size() <= 256)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1024)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['id', 'userId', 'businessName', 'sectorId', 'locationId']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 128 &&
+        data.sectorId is string && data.sectorId.size() > 0 && data.sectorId.size() <= 64 &&
+        data.locationId is string && data.locationId.size() > 0 && data.locationId.size() <= 64 &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 64)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 64)) &&
+        (!('neighborhood' in data) || (data.neighborhood is string && data.neighborhood.size() <= 128)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 64)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2048)) &&
+        (!('targetAudience' in data) || (data.targetAudience is string && data.targetAudience.size() <= 1024)) &&
+        (!('preferredLanguage' in data) || (data.preferredLanguage is string && (data.preferredLanguage == 'fr' || data.preferredLanguage == 'wolof' || data.preferredLanguage == 'mixte'))) &&
+        (!('tone' in data) || (data.tone is string && (data.tone == 'chaleureux' || data.tone == 'professionnel' || data.tone == 'dynamique' || data.tone == 'promotionnel'))) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidContentAssignment(data) {
+      return data.keys().hasAll(['id', 'userId', 'ideaId', 'weekNumber', 'year', 'status', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.ideaId is string && data.ideaId.size() > 0 && data.ideaId.size() <= 128 &&
+        data.weekNumber is number && data.year is number &&
+        data.status is string && (data.status == 'PENDING' || data.status == 'SENT' || data.status == 'OPENED' || data.status == 'COPIED' || data.status == 'DOWNLOADED' || data.status == 'USED') &&
+        (!('scheduledFor' in data) || (data.scheduledFor is string && data.scheduledFor.size() <= 64)) &&
+        (!('resultFeedback' in data) || (data.resultFeedback is string && data.resultFeedback.size() <= 64)) &&
+        (!('feedbackNote' in data) || (data.feedbackNote is string && data.feedbackNote.size() <= 1024));
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll(['id', 'userId', 'planId', 'status']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.planId is string && data.planId.size() > 0 && data.planId.size() <= 64 &&
+        data.status is string && (data.status == 'TRIAL' || data.status == 'ACTIVE' || data.status == 'PAST_DUE' || data.status == 'CANCELLED' || data.status == 'EXPIRED' || data.status == 'PENDING_VALIDATION') &&
+        (!('startAt' in data) || (data.startAt is string && data.startAt.size() <= 64)) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 64)) &&
+        (!('endAt' in data) || (data.endAt is string && data.endAt.size() <= 64)) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 64)) &&
+        (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'userId', 'status', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.status is string && (data.status == 'INITIATED' || data.status == 'PENDING_CONFIRMATION' || data.status == 'PAID' || data.status == 'FAILED' || data.status == 'REFUNDED') &&
+        (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
+        (!('provider' in data) || (data.provider is string && data.provider.size() <= 64)) &&
+        (!('method' in data) || (data.method is string && data.method.size() <= 64)) &&
+        (!('reference' in data) || (data.reference is string && data.reference.size() <= 128)) &&
+        (!('planId' in data) || (data.planId is string && data.planId.size() <= 64)) &&
+        (!('planName' in data) || (data.planName is string && data.planName.size() <= 128)) &&
+        (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() <= 128)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1024)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['id', 'userId', 'rating', 'resultType', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.resultType is string && (data.resultType == 'NO_RESULT' || data.resultType == 'MESSAGE' || data.resultType == 'CALL' || data.resultType == 'VISIT' || data.resultType == 'ORDER' || data.resultType == 'RESERVATION' || data.resultType == 'OTHER') &&
+        (!('assignmentId' in data) || (data.assignmentId is string && data.assignmentId.size() <= 128)) &&
+        (!('comment' in data) || (data.comment is string && data.comment.size() <= 1024));
+    }
+
+    // Collection: Users
+    match /users/{userId} {
+      allow read: if isValidId(userId);
+      allow create, update: if isValidId(userId) && isValidUser(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Collection: Profiles
+    match /profiles/{profileId} {
+      allow read: if isValidId(profileId);
+      allow create, update: if isValidId(profileId) && isValidProfile(incoming());
+      allow delete: if isValidId(profileId);
+    }
+
+    // Collection: Content Assignments
+    match /contentAssignments/{assignmentId} {
+      allow read: if isValidId(assignmentId);
+      allow create, update: if isValidId(assignmentId) && isValidContentAssignment(incoming());
+      allow delete: if isAdmin() && isValidId(assignmentId);
+    }
+
+    // Collection: Subscriptions
+    match /subscriptions/{subscriptionId} {
+      allow read: if isValidId(subscriptionId);
+      allow create, update: if isValidId(subscriptionId) && isValidSubscription(incoming());
+      allow delete: if isAdmin() && isValidId(subscriptionId);
+    }
+
+    // Collection: Payments
+    match /payments/{paymentId} {
+      allow read: if isValidId(paymentId);
+      allow create, update: if isValidId(paymentId) && isValidPayment(incoming());
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    // Collection: Feedbacks
+    match /feedbacks/{feedbackId} {
+      allow read: if isValidId(feedbackId);
+      allow create, update: if isValidId(feedbackId) && isValidFeedback(incoming());
+      allow delete: if isAdmin() && isValidId(feedbackId);
+    }
+
+    // Collection: Admins
+    match /admins/{adminId} {
+      allow read: if isValidId(adminId);
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Health check test doc
+    match /test/{docId} {
+      allow get, write: if true;
+    }
+  }
+}

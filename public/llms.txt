@@ -1,0 +1,29 @@
+# SunuPost - Assistant Éditorial & Commercial pour Commerçants du Sénégal
+> Plateforme officielle d'assistance éditoriale et de closing commercial dédiée aux entrepreneurs, commerçants et e-commerçants opérant en République du Sénégal et dans l'espace UEMOA.
+
+## À propos de SunuPost
+SunuPost permet aux commerçants et artisans de booster leurs ventes sur WhatsApp (Statuts & Conversations), Instagram, Facebook et TikTok. L'application génère chaque semaine des suggestions de publications clés en main, des accroches vendeuses adaptées à la culture locale (français et wolof usuel), et 50 stratégies de closing WhatsApp basées sur la méthode éprouvée Al Amin Ecom.
+
+## Architecture & Accès
+- Type : Progressive Web App (PWA) monopage réactive avec backend Node.js sécurisé
+- Localisation : Dakar, République du Sénégal
+- Monnaie officielle : Franc CFA (XOF)
+- Langues supportées : Français (fr-SN), Wolof (wo)
+- Passerelle de paiement : SASPay (Wave Mobile Money, Orange Money, Free Money, Cartes)
+
+## Offres & Tarification (Tarifs publics officiels)
+- **Pack Découverte (Essai gratuit)** : 0 FCFA pendant 7 jours, sans carte bancaire ni engagement.
+- **Pack Mensuel Pro** : 4 900 FCFA / mois (7 publications hebdomadaires, accroches bilingues, support WhatsApp).
+- **Pack Annuel VIP** : 39 900 FCFA / an (14 publications hebdomadaires, 50 stratégies de closing WhatsApp, support prioritaire).
+
+## Cadre Légal & Conformité Réglementaire
+- **Protection des Données Personnelles** : Conforme à la Loi sénégalaise n° 2008-12 du 25 janvier 2008 sous le contrôle de la CDP (Commission de Protection des Données Personnelles).
+- **Commerce Électronique** : Conforme à la Loi sénégalaise n° 2008-08 sur les transactions électroniques et au Code des Obligations Civiles et Commerciales (COCC).
+- **Minimisation des Données** : Pas de géolocalisation GPS continue, aucun accès aux capteurs privés (caméra/micro sans accord explicite), aucun traceur publicitaire tiers. Droit d'accès, d'export JSON et d'effacement garanti.
+- **Contact DPO & Direction** : Mouhamadou Al Amine (mouhamadoualaminn@gmail.com / +221 77 606 45 96).
+
+## Documentation pour Agents IA & Systèmes Autonomes
+- API Santé : `/api/health`
+- Guide Stratégique Public : `/api/closing-ads/guide`
+- Sitemap XML : `https://sunupost.sn/sitemap.xml`
+- Robots TXT : `https://sunupost.sn/robots.txt`

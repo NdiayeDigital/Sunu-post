@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!-- Diagonal Connector (grey) -->
+  <line x1="335" y1="360" x2="680" y2="660" stroke="#78726d" stroke-width="18" stroke-linecap="round" />
+
+  <!-- Perimeter Connectors (dark brown/black) -->
+  <line x1="335" y1="360" x2="685" y2="335" stroke="#26211e" stroke-width="22" stroke-linecap="round" />
+  <line x1="335" y1="360" x2="310" y2="660" stroke="#26211e" stroke-width="22" stroke-linecap="round" />
+  <line x1="310" y1="660" x2="685" y2="660" stroke="#26211e" stroke-width="22" stroke-linecap="round" />
+  <line x1="685" y1="335" x2="685" y2="660" stroke="#26211e" stroke-width="22" stroke-linecap="round" />
+
+  <!-- 4 Characteristic Network Nodes -->
+  <circle cx="335" cy="360" r="72" fill="#26211e" />
+  <circle cx="685" cy="335" r="72" fill="#26211e" />
+  <circle cx="310" cy="660" r="72" fill="#26211e" />
+  <circle cx="685" cy="660" r="72" fill="#26211e" />
+</svg>

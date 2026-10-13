@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Wave Senegal Official Cyan Squircle Background -->
+  <rect width="512" height="512" rx="120" ry="120" fill="#1DC4FF"/>
+
+  <g id="wave-mascot-penguin">
+    <!-- Orange Feet resting at the base -->
+    <ellipse cx="222" cy="436" rx="36" ry="20" fill="#FF7A00" transform="rotate(-6 222 436)"/>
+    <ellipse cx="306" cy="436" rx="36" ry="20" fill="#FF7A00" transform="rotate(6 306 436)"/>
+
+    <!-- Black Penguin Body with Iconic Waving Left Flipper -->
+    <path d="M 268 106
+             C 230 106 218 144 218 184
+             C 218 206 210 226 198 244
+             C 178 226 160 196 150 170
+             C 142 150 126 154 122 172
+             C 114 200 126 244 148 280
+             C 168 312 188 322 188 348
+             C 186 384 196 414 214 426
+             C 230 436 294 436 316 426
+             C 336 412 346 380 344 344
+             C 342 308 348 260 344 222
+             C 340 184 330 144 306 122
+             C 296 112 282 106 268 106 Z"
+          fill="#090B0E"/>
+
+    <!-- White Belly (Smooth Vertical Egg) -->
+    <ellipse cx="270" cy="320" rx="54" ry="82" fill="#FFFFFF"/>
+
+    <!-- Two Pure White Eye Dots -->
+    <circle cx="246" cy="156" r="9.5" fill="#FFFFFF"/>
+    <circle cx="288" cy="156" r="9.5" fill="#FFFFFF"/>
+
+    <!-- Vibrant Orange Beak -->
+    <path d="M 244 174 
+             C 244 167 255 163 267 163 
+             C 279 163 290 167 290 174 
+             C 290 185 279 194 267 194 
+             C 255 194 244 185 244 174 Z" 
+          fill="#FF7A00"/>
+  </g>
+</svg>

@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "User account information and role metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "maxLength": 64 },
+        "lastName": { "type": "string", "maxLength": 64 },
+        "role": { "type": "string", "enum": ["ENTREPRENEUR", "ADMIN"] },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "SUSPENDED", "DELETED"] },
+        "commercialCode": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "name", "role", "status", "createdAt"]
+    },
+    "profiles": {
+      "title": "BusinessProfile",
+      "description": "User business profile for tailoring marketing scripts and visual prompts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 128 },
+        "sectorId": { "type": "string", "maxLength": 64 },
+        "locationId": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 2048 },
+        "targetAudience": { "type": "string", "maxLength": 1024 },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "preferredLanguage": { "type": "string", "enum": ["fr", "wolof", "mixte"] },
+        "tone": { "type": "string", "enum": ["chaleureux", "professionnel", "dynamique", "promotionnel"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "businessName", "sectorId", "locationId", "whatsappNumber"]
+    },
+    "contentAssignments": {
+      "title": "ContentAssignment",
+      "description": "Weekly assigned ideas with tracking and feedback",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "ideaId": { "type": "string", "maxLength": 128 },
+        "weekNumber": { "type": "number" },
+        "year": { "type": "number" },
+        "scheduledFor": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["PENDING", "SENT", "OPENED", "COPIED", "DOWNLOADED", "USED"] },
+        "resultFeedback": { "type": "string", "maxLength": 64 },
+        "feedbackNote": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "ideaId", "weekNumber", "year", "status", "createdAt"]
+    },
+    "subscriptions": {
+      "title": "Subscription",
+      "description": "User subscription status and active plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["TRIAL", "ACTIVE", "PAST_DUE", "CANCELLED", "EXPIRED", "PENDING_VALIDATION"] },
+        "startDate": { "type": "string", "format": "date-time" },
+        "currentPeriodEnd": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "status", "startDate"]
+    },
+    "payments": {
+      "title": "Payment",
+      "description": "Payment records for subscriptions (Wave, Orange Money, etc.)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["INITIATED", "PENDING_CONFIRMATION", "PAID", "FAILED", "REFUNDED"] },
+        "method": { "type": "string", "maxLength": 64 },
+        "reference": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amount", "currency", "status", "createdAt"]
+    },
+    "feedbacks": {
+      "title": "Feedback",
+      "description": "Entrepreneur feedback and ratings for weekly ideas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "assignmentId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1024 },
+        "resultType": { "type": "string", "enum": ["NO_RESULT", "MESSAGE", "CALL", "VISIT", "ORDER", "RESERVATION", "OTHER"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "rating", "resultType", "createdAt"]
+    },
+    "admins": {
+      "title": "Admin",
+      "description": "Authorized platform administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["ADMIN", "SUPER_ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User account records. Read/write strictly by document owner or admin."
+    },
+    "/profiles/{profileId}": {
+      "schema": "profiles",
+      "description": "Business profiles. Read/write by profile owner or admin."
+    },
+    "/contentAssignments/{assignmentId}": {
+      "schema": "contentAssignments",
+      "description": "Weekly content assignments for users. Accessible only by the assigned user or admin."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": "subscriptions",
+      "description": "User subscriptions. Managed by system and readable by subscriber."
+    },
+    "/payments/{paymentId}": {
+      "schema": "payments",
+      "description": "Payment records for subscription validation."
+    },
+    "/feedbacks/{feedbackId}": {
+      "schema": "feedbacks",
+      "description": "Feedback provided by users on assigned content."
+    },
+    "/admins/{adminId}": {
+      "schema": "admins",
+      "description": "Trusted admin whitelist records."
+    }
+  }
+}

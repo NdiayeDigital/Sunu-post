@@ -34,8 +34,7 @@
       "role": "ENTREPRENEUR",
       "status": "ACTIVE",
       "createdAt": "2026-09-18T01:42:25.680Z",
-      "password": "pbkdf2$2ce766de2ba035422fb8621f3445a4a4$31f634374a93b7f59987d1dc0639058710e9d013652f8aaa2f7247264704d0ea4a6fd8c217461fa8d929131baa8642d0a35d2755d66ffca28f2ba6564b29026e",
-      "initialPassword": "SecretPassword2026"
+      "password": "pbkdf2$2ce766de2ba035422fb8621f3445a4a4$31f634374a93b7f59987d1dc0639058710e9d013652f8aaa2f7247264704d0ea4a6fd8c217461fa8d929131baa8642d0a35d2755d66ffca28f2ba6564b29026e"
     },
     {
       "id": "usr_1789864167800",

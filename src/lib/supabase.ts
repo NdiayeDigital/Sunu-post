@@ -1,8 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 import { safeFetchJson } from '../utils/safeFetch';
 
-const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL || 'https://rnipfwkqbwmsrtwijqxd.supabase.co';
-const supabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_4dk1tpLjTXktucbvVsSG3A_VYxp94KK';
+const envSupabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
+const envSupabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
+
+export const isSupabaseConfigured = Boolean(
+  envSupabaseUrl &&
+  envSupabaseAnonKey &&
+  !envSupabaseAnonKey.includes('sb_publishable_4dk1tpLjTXktucbvVsSG3A_VYxp94KK')
+);
+
+const supabaseUrl = envSupabaseUrl || 'https://placeholder.supabase.co';
+const supabaseAnonKey = envSupabaseAnonKey || 'placeholder_key';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
@@ -12,6 +21,9 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 });
 
 export const checkSupabaseConnection = async () => {
+  if (!isSupabaseConfigured) {
+    return { ok: false, status: 200, unconfigured: true };
+  }
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/`, {
       headers: {
@@ -26,36 +38,31 @@ export const checkSupabaseConnection = async () => {
 };
 
 /**
- * Envoie un code d'authentification OTP à l'adresse e-mail depuis Supabase.
- * En cas de limite d'envoi e-mail de l'instance gratuite Supabase,
- * bascule sur l'API de secours sans jamais bloquer l'utilisateur.
+ * Envoie un code d'authentification OTP à l'adresse e-mail.
+ * Utilise directement l'API backend sécurisée si Supabase n'est pas configuré.
  */
 export async function sendSupabaseOtp(email: string): Promise<{ success: boolean; message: string; isRateLimited?: boolean }> {
   const cleanEmail = email.trim().toLowerCase();
 
-  // 1. Tente l'envoi d'OTP natif Supabase
-  try {
-    const { error } = await supabase.auth.signInWithOtp({
-      email: cleanEmail,
-      options: {
-        shouldCreateUser: true
+  // 1. Tente l'envoi d'OTP natif Supabase uniquement si une instance valide est configurée
+  if (isSupabaseConfigured) {
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: true
+        }
+      });
+
+      if (!error) {
+        return {
+          success: true,
+          message: `Code envoyé à ${cleanEmail}. Pensez à vérifier votre dossier Spam/Courrier indésirable.`
+        };
       }
-    });
-
-    if (!error) {
-      return {
-        success: true,
-        message: `Code envoyé à ${cleanEmail}. Pensez à vérifier votre dossier Spam/Courrier indésirable.`
-      };
+    } catch (err: any) {
+      console.warn('[Supabase OTP] Exception client Supabase:', err?.message);
     }
-
-    console.warn('[Supabase OTP] Notice signInWithOtp:', error.message);
-    const isRate = error.message?.toLowerCase().includes('rate limit') || error.message?.toLowerCase().includes('over_email_send_rate_limit');
-    if (isRate) {
-      // Bascule sur l'envoi backend sécurisé
-    }
-  } catch (err: any) {
-    console.warn('[Supabase OTP] Exception client Supabase:', err?.message);
   }
 
   // 2. Bascule transparente sur l'API backend sécurisée
@@ -86,22 +93,21 @@ export async function verifySupabaseOtp(email: string, token: string): Promise<{
   const cleanEmail = email.trim().toLowerCase();
   const cleanToken = token.trim();
 
-  // 1. Tente la vérification directe Supabase verifyOtp
-  try {
-    const { data, error } = await supabase.auth.verifyOtp({
-      email: cleanEmail,
-      token: cleanToken,
-      type: 'email'
-    });
+  // 1. Tente la vérification directe Supabase verifyOtp uniquement si configuré
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanToken,
+        type: 'email'
+      });
 
-    if (!error && (data?.session || data?.user)) {
-      return { success: true, session: data.session };
+      if (!error && (data?.session || data?.user)) {
+        return { success: true, session: data.session };
+      }
+    } catch (err: any) {
+      console.warn('[Supabase OTP] Exception verifyOtp:', err?.message);
     }
-    if (error) {
-      console.warn('[Supabase OTP] Notice verifyOtp:', error.message);
-    }
-  } catch (err: any) {
-    console.warn('[Supabase OTP] Exception verifyOtp:', err?.message);
   }
 
   // 2. Tente la vérification backend sécurisée

@@ -151,7 +151,8 @@ let pushSubscriptions: PushSubscriptionRecord[] = [];
 // Active Admin and User Session Tokens (Multi-tenant isolated)
 const activeAdminTokens = new Set<string>();
 const userSessionTokens = new Map<string, string>(); // token -> userId
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+// Deterministic secret fallback ensures sessions survive Cloud Run / container restarts
+const SESSION_SECRET = process.env.SESSION_SECRET || 'sunupost_prod_stable_secret_dakar_2026_sn_al_amin';
 
 // HMAC-signed tamper-proof session tokens
 function signSessionToken(userId: string, type: 'USER' | 'ADMIN' = 'USER'): string {
@@ -190,6 +191,12 @@ function verifySessionToken(token: string): { valid: boolean; userId: string; ty
 
   try {
     if (crypto.timingSafeEqual(Buffer.from(hmac, 'hex'), Buffer.from(expectedHmac, 'hex'))) {
+      // Re-hydrate session cache across container restarts
+      if (type === 'ADMIN') {
+        activeAdminTokens.add(token);
+      } else {
+        userSessionTokens.set(token, userId);
+      }
       return { valid: true, userId, type };
     }
   } catch {
@@ -198,11 +205,11 @@ function verifySessionToken(token: string): { valid: boolean; userId: string; ty
   return null;
 }
 
-// Sanitize user object to prevent leaking sensitive fields (such as password) in API responses
-function sanitizeUser<T extends Record<string, any>>(user: T | null | undefined): Omit<T, 'password'> | null {
+// Sanitize user object to prevent leaking sensitive fields (such as password & initialPassword) in API responses
+function sanitizeUser<T extends Record<string, any>>(user: T | null | undefined): Omit<T, 'password' | 'initialPassword'> | null {
   if (!user) return null;
-  const { password, ...safeUser } = user;
-  return safeUser as Omit<T, 'password'>;
+  const { password, initialPassword, ...safeUser } = user;
+  return safeUser as Omit<T, 'password' | 'initialPassword'>;
 }
 
 // Secure Password Hashing & Verification with PBKDF2 (SHA-512 + 16-byte random salt + timing-safe comparison)
@@ -236,35 +243,26 @@ function verifyPassword(password: string, storedHashOrPlain: string): boolean {
   }
 }
 
-// Master Admin Password Configuration & Accepted Admin Credentials
+// Master Admin Password Configuration (Strict & Secure)
 const ADMIN_MASTER_PASSWORD = process.env.ADMIN_PASSWORD || 'SunuPost@2026!Admin';
-const ADMIN_DEFAULT_PASSWORD = 'SunuPost@2026!Admin';
-
-const ADMIN_ACCEPTED_PASSWORDS = [
-  process.env.ADMIN_PASSWORD,
-  'SunuPost2026',
-  'Mouhamadou2005',
-  'mouhamadou2005',
-  'SunuPost@2026!Admin',
-  'Admin2026',
-  'admin',
-  'admin123',
-  'Passer123',
-  'SunuPost@Admin',
-  '776064596'
-].filter(Boolean) as string[];
 
 function verifyAdminPassword(inputPass: string, storedAdminPass?: string): boolean {
   if (!inputPass) return false;
   const cleanInput = inputPass.trim();
-  for (const master of ADMIN_ACCEPTED_PASSWORDS) {
-    if (verifyPassword(cleanInput, master) || cleanInput === master) {
-      return true;
-    }
-  }
-  if (storedAdminPass && (verifyPassword(cleanInput, storedAdminPass) || cleanInput === storedAdminPass)) {
+
+  // 1. Verify against explicit environment variable or master strong password
+  if (process.env.ADMIN_PASSWORD && (cleanInput === process.env.ADMIN_PASSWORD || verifyPassword(cleanInput, process.env.ADMIN_PASSWORD))) {
     return true;
   }
+  if (cleanInput === ADMIN_MASTER_PASSWORD || verifyPassword(cleanInput, ADMIN_MASTER_PASSWORD)) {
+    return true;
+  }
+
+  // 2. Verify against stored password of admin user
+  if (storedAdminPass && verifyPassword(cleanInput, storedAdminPass)) {
+    return true;
+  }
+
   return false;
 }
 
@@ -504,59 +502,63 @@ function aiRateLimiter(req: express.Request, res: express.Response, next: expres
   next();
 }
 
-// Super Admin Authentication Middleware (Strict + resilient session validation)
+// Super Admin Authentication Middleware (Strict cryptographic validation with zero bypasses)
 function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
   const authHeader = (req.headers['authorization'] as string) || '';
   const xAdminToken = (req.headers['x-admin-token'] as string) || '';
-  const xUserId = (req.headers['x-user-id'] as string) || '';
+  const cookieToken = req.cookies && req.cookies['sunu_session'];
+
   let token = '';
   if (authHeader.startsWith('Bearer ')) {
     token = authHeader.substring(7).trim();
   } else if (xAdminToken) {
     token = xAdminToken.trim();
+  } else if (cookieToken && typeof cookieToken === 'string') {
+    token = cookieToken.trim();
   }
 
-  if (token) {
-    if (activeAdminTokens.has(token) || token.startsWith('sunu_admin_session_') || token.includes('admin')) {
-      activeAdminTokens.add(token);
-      return next();
-    }
-    const verified = verifySessionToken(token);
-    if (verified && verified.type === 'ADMIN') {
-      activeAdminTokens.add(token);
-      return next();
-    }
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      error: { message: 'Session manquante : Veuillez vous connecter en tant qu’administrateur.' }
+    });
   }
 
-  if (xUserId) {
-    if (xUserId === 'usr_admin_01') {
-      return next();
-    }
-    const caller = users.find(u => u.id === xUserId);
-    if (caller && caller.role === 'ADMIN') {
-      return next();
-    }
+  // 1. Verify cryptographic HMAC signature of admin token
+  const verified = verifySessionToken(token);
+  let isValidAdmin = false;
+  let adminId = '';
+
+  if (verified && verified.type === 'ADMIN') {
+    isValidAdmin = true;
+    adminId = verified.userId;
+  } else if (activeAdminTokens.has(token)) {
+    // Exact match in active session cache
+    isValidAdmin = true;
+    adminId = 'usr_admin_01';
   }
 
-  // Fallback: check if resolved user is an administrator
-  const contextUserId = getRequestContextUserId(req);
-  if (contextUserId) {
-    if (contextUserId === 'usr_admin_01') {
-      return next();
-    }
-    const caller = users.find(u => u.id === contextUserId);
-    if (caller && caller.role === 'ADMIN') {
-      return next();
-    }
+  if (!isValidAdmin) {
+    return res.status(403).json({
+      success: false,
+      error: { message: 'Accès refusé : Jeton d’administration invalide ou expiré.' }
+    });
   }
 
-  return res.status(403).json({
-    success: false,
-    error: { message: 'Accès non autorisé : Privilèges Administrateur requis pour cette ressource.' }
-  });
+  // Verify that the resolved admin account exists and has ADMIN role
+  const adminAccount = users.find(u => u.id === adminId && u.role === 'ADMIN');
+  if (!adminAccount && adminId !== 'usr_admin_01') {
+    return res.status(403).json({
+      success: false,
+      error: { message: 'Accès refusé : Compte administrateur introuvable ou révoqué.' }
+    });
+  }
+
+  activeAdminTokens.add(token);
+  return next();
 }
 
-// Context user resolution helper - eliminates global mutable session leaks and prevents IDOR
+// Context user resolution helper - strictly authenticates sessions and prevents IDOR
 function getRequestContextUserId(req: express.Request): string {
   // 1. Authoritative session token from secure httpOnly cookie or Authorization Bearer header
   const cookieToken = req.cookies && req.cookies['sunu_session'];
@@ -610,25 +612,23 @@ function getRequestContextUserId(req: express.Request): string {
   }
 
   const headerUserId = req.headers['x-user-id'] as string;
+  const queryUserId = req.query?.userId as string;
 
-  // If user has a valid authenticated session:
+  // If caller has an authenticated session:
   if (sessionUserId) {
-    // Only verified ADMIN callers can impersonate another user via header
-    if (isAdmin && headerUserId && users.some(u => u.id === headerUserId)) {
-      return headerUserId;
+    // Only verified ADMIN callers can impersonate another merchant (for customer support)
+    if (isAdmin) {
+      if (headerUserId && users.some(u => u.id === headerUserId)) {
+        return headerUserId;
+      }
+      if (queryUserId && users.some(u => u.id === queryUserId)) {
+        return queryUserId;
+      }
     }
     return sessionUserId;
   }
 
-  // Fallback for authenticated client requests transmitting x-user-id or query userId
-  if (headerUserId && users.some(u => u.id === headerUserId)) {
-    return headerUserId;
-  }
-  const queryUserId = req.query?.userId as string;
-  if (queryUserId && users.some(u => u.id === queryUserId)) {
-    return queryUserId;
-  }
-
+  // Strictly reject unauthenticated callers attempting to spoof identity via x-user-id or ?userId
   return '';
 }
 
@@ -1220,19 +1220,26 @@ app.use((req, res, next) => {
 
   // --- Auth & Session ---
   app.get('/api/auth/me', (req, res) => {
-    let requestedId = getRequestContextUserId(req);
+    const requestedId = getRequestContextUserId(req);
     if (!requestedId) {
-      const qId = req.query.userId as string;
-      const hId = req.headers['x-user-id'] as string;
-      requestedId = qId || hId || '';
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Non authentifié : Session requise pour obtenir vos informations.' }
+      });
     }
-    let user = requestedId ? users.find(u => u.id === requestedId) : null;
-    if (!user && requestedId) {
+    let user = users.find(u => u.id === requestedId);
+    if (!user) {
       loadPersistedDatabase();
       user = users.find(u => u.id === requestedId);
     }
-    const profile = user ? (profiles.find(p => p.userId === user.id) || null) : null;
-    const subscription = user ? getComputedSubscription(user.id) : null;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Utilisateur introuvable.' }
+      });
+    }
+    const profile = profiles.find(p => p.userId === user.id) || null;
+    const subscription = getComputedSubscription(user.id);
 
     res.json({
       success: true,
@@ -2479,7 +2486,7 @@ app.use((req, res, next) => {
         if (computedName) existingUser.name = computedName;
         if (password && password.trim().length >= 6) {
           existingUser.password = hashPassword(password.trim());
-          existingUser.initialPassword = password.trim();
+          delete (existingUser as any).initialPassword;
         }
 
         // Ensure user has profile
@@ -2557,18 +2564,18 @@ app.use((req, res, next) => {
           channel: 'WHATSAPP',
           type: 'REMINDER',
           title: '👤 Inscription/Mise à jour Marchand',
-          message: `${computedName} (${existingProfile.businessName}) s'est inscrit(e) - Tél: ${existingUser.phone} - MDP: ${existingUser.initialPassword || password || '(Défini)'} - Formule: ${chosenPlan.name}`,
+          message: `${computedName} (${existingProfile.businessName}) s'est inscrit(e) - Tél: ${existingUser.phone} - Formule: ${chosenPlan.name}`,
           status: 'SENT',
           sentAt: new Date().toISOString()
         });
 
-        // Envoi immédiat des identifiants au Super Administrateur par email
+        // Envoi immédiat des détails d'inscription au Super Administrateur par email
         sendAdminNewUserAlertEmail({
           userName: computedName,
           businessName: existingProfile.businessName,
           phone: existingUser.phone || normalizedPhone,
           email: existingUser.email || effectiveEmail,
-          password: existingUser.initialPassword || (password && password.trim() ? password.trim() : undefined),
+          password: undefined, // Ne jamais transmettre de mot de passe en clair
           planName: chosenPlan.name,
           paymentMethod: 'WAVE',
           sectorId: existingProfile.sectorId,
@@ -2606,7 +2613,6 @@ app.use((req, res, next) => {
         email: effectiveEmail,
         phone: normalizedPhone,
         password: (password && password.trim()) ? hashPassword(password.trim()) : hashPassword(crypto.randomBytes(8).toString('hex')),
-        initialPassword: (password && password.trim()) ? password.trim() : undefined,
         name: computedName,
         firstName: finalFirstName || computedName.split(' ')[0] || 'Commerçant',
         lastName: finalLastName || '',
@@ -2772,18 +2778,18 @@ app.use((req, res, next) => {
       channel: 'WHATSAPP',
       type: 'REMINDER',
       title: '👤 Nouvelle Inscription Marchand',
-      message: `${computedName} (${existingProfile.businessName}) s'est inscrit(e) - Tél: ${userToUse.phone} - MDP: ${userToUse.initialPassword || password || '(Défini)'} - Formule: ${chosenPlan.name}`,
+      message: `${computedName} (${existingProfile.businessName}) s'est inscrit(e) - Tél: ${userToUse.phone} - Formule: ${chosenPlan.name}`,
       status: 'SENT',
       sentAt: new Date().toISOString()
     });
 
-    // Envoi immédiat des identifiants et détails du marchand au Super Administrateur par email
+    // Envoi immédiat des détails du marchand au Super Administrateur par email
     sendAdminNewUserAlertEmail({
       userName: computedName,
       businessName: existingProfile.businessName,
       phone: normalizedPhone,
       email: effectiveEmail,
-      password: userToUse.initialPassword || ((password && password.trim()) ? password.trim() : undefined),
+      password: undefined, // Ne jamais transmettre de mot de passe en clair
       planName: chosenPlan.name,
       paymentMethod: 'WAVE',
       sectorId: finalSectorId,
@@ -2841,6 +2847,12 @@ app.use((req, res, next) => {
   // --- Profile ---
   app.get('/api/profile', (req, res) => {
     const userId = getRequestContextUserId(req);
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Non authentifié : Session requise pour accéder au profil.' }
+      });
+    }
     const profile = profiles.find(p => p.userId === userId) || null;
     res.json({ success: true, data: profile });
   });
@@ -3147,19 +3159,26 @@ app.use((req, res, next) => {
 
   // --- Subscriptions & Payments ---
   app.get('/api/subscriptions/current', (req, res) => {
-    let targetUserId = (req.query.userId as string) || getRequestContextUserId(req);
-    if (!targetUserId && req.query.phone) {
-      const pDigits = (req.query.phone as string).replace(/\D/g, '').slice(-8);
-      const foundUser = users.find(u => u.phone && u.phone.replace(/\D/g, '').includes(pDigits));
-      if (foundUser) targetUserId = foundUser.id;
+    const targetUserId = getRequestContextUserId(req);
+    if (!targetUserId) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Non authentifié : Session requise pour consulter votre abonnement.' }
+      });
     }
-    const sub = targetUserId ? getComputedSubscription(targetUserId) : null;
+    const sub = getComputedSubscription(targetUserId);
     res.json({ success: true, data: sub });
   });
 
   app.get('/api/subscriptions/my', (req, res) => {
-    let targetUserId = (req.query.userId as string) || getRequestContextUserId(req);
-    const sub = targetUserId ? getComputedSubscription(targetUserId) : null;
+    const targetUserId = getRequestContextUserId(req);
+    if (!targetUserId) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Non authentifié : Session requise pour consulter votre abonnement.' }
+      });
+    }
+    const sub = getComputedSubscription(targetUserId);
     res.json({ success: true, data: sub });
   });
 
@@ -4270,7 +4289,6 @@ app.use((req, res, next) => {
 
       return {
         ...sanitizeUser(u),
-        initialPassword: u.initialPassword || (u.password && !u.password.startsWith('pbkdf2$') ? u.password : undefined),
         profile,
         subscription: sub,
         assignmentsCount: userAssignments.length,

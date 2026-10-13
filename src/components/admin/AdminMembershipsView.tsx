@@ -582,7 +582,7 @@ export const AdminMembershipsView: React.FC<AdminMembershipsViewProps> = ({
                         {phoneContact && (
                           <a
                             href={`https://wa.me/${phoneContact.replace(/\D/g, '')}?text=${encodeURIComponent(
-                              `Bonjour ${user.name},\nVoici vos identifiants d'accès SunuPost :\n📱 Identifiant (Téléphone) : ${phoneContact}\n🔐 Mot de passe : ${user.initialPassword || '(Votre mot de passe)'}\n🌐 Lien : https://sunupost.sn`
+                              `Bonjour ${user.name},\nVoici vos informations d'accès SunuPost :\n📱 Identifiant (Téléphone) : ${phoneContact}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Connexion : https://sunupost.sn\n(En cas d'oubli, vous pouvez le réinitialiser en 1 clic sur l'application).`
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -590,7 +590,7 @@ export const AdminMembershipsView: React.FC<AdminMembershipsViewProps> = ({
                             title="Envoyer les identifiants sur WhatsApp"
                           >
                             <MessageSquare className="w-3 h-3" />
-                            <span className="hidden sm:inline">Identifiants</span>
+                            <span className="hidden sm:inline">Rappel Accès</span>
                           </a>
                         )}
 
@@ -711,9 +711,9 @@ export const AdminMembershipsView: React.FC<AdminMembershipsViewProps> = ({
                     <div className="font-mono text-slate-800 text-[11px] truncate">{selectedUserDetail.email}</div>
                   </div>
                   <div className="p-2.5 bg-white rounded-xl border border-cyan-100">
-                    <div className="text-slate-400 text-[10px]">Mot de passe initial</div>
-                    <div className="font-mono font-black text-emerald-700 truncate">
-                      {selectedUserDetail.initialPassword || '(Défini lors de l\'inscription)'}
+                    <div className="text-slate-400 text-[10px]">Sécurité Mot de Passe</div>
+                    <div className="font-mono font-bold text-emerald-700 truncate text-[11px]">
+                      Chiffré sécurisé (PBKDF2)
                     </div>
                   </div>
                 </div>
@@ -721,7 +721,7 @@ export const AdminMembershipsView: React.FC<AdminMembershipsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const text = `Bonjour ${selectedUserDetail.name},\nVoici vos identifiants pour vous connecter à SunuPost :\n📱 Téléphone : ${selectedUserDetail.phone}\n🔐 Mot de passe : ${selectedUserDetail.initialPassword || '(Votre mot de passe)'}\n🌐 Lien : https://sunupost.sn`;
+                      const text = `Bonjour ${selectedUserDetail.name},\nVoici vos identifiants pour vous connecter à SunuPost :\n📱 Téléphone : ${selectedUserDetail.phone}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Connexion : https://sunupost.sn`;
                       try {
                         navigator.clipboard.writeText(text);
                         setCopiedCreds(true);
@@ -731,12 +731,12 @@ export const AdminMembershipsView: React.FC<AdminMembershipsViewProps> = ({
                     className="px-3 py-1.5 rounded-lg bg-white border border-cyan-200 hover:bg-cyan-100/50 text-cyan-900 text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     {copiedCreds ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-cyan-700" />}
-                    <span>{copiedCreds ? 'Identifiants copiés !' : 'Copier les identifiants'}</span>
+                    <span>{copiedCreds ? 'Message copié !' : 'Copier les identifiants'}</span>
                   </button>
 
                   <a
                     href={`https://wa.me/${(selectedUserDetail.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Bonjour ${selectedUserDetail.name},\n\nBienvenue sur SunuPost ! Voici vos identifiants d'accès pour votre boutique ${selectedUserDetail.profile?.businessName || ''} :\n\n📱 Identifiant (Téléphone) : ${selectedUserDetail.phone}\n🔐 Mot de passe : ${selectedUserDetail.initialPassword || '(Votre mot de passe)'}\n🌐 Accéder à vos idées de vente : https://sunupost.sn\n\nPour toute question, nous restons disponibles !`
+                      `Bonjour ${selectedUserDetail.name},\n\nBienvenue sur SunuPost ! Voici vos informations d'accès pour votre boutique ${selectedUserDetail.profile?.businessName || ''} :\n\n📱 Identifiant (Téléphone) : ${selectedUserDetail.phone}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Accéder à vos idées de vente : https://sunupost.sn\n\nPour toute question, nous restons disponibles !`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

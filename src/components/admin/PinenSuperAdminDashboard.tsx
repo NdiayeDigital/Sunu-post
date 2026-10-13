@@ -113,8 +113,7 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
 
   const copyCredentials = (user: any) => {
     const phone = user.phone || user.whatsappNumber || '';
-    const pass = user.initialPassword || '(Mot de passe défini)';
-    const text = `Bonjour ${user.name},\nVoici vos identifiants pour vous connecter à SunuPost :\n📱 Téléphone : ${phone}\n🔐 Mot de passe : ${pass}\n🌐 Lien : https://sunupost.sn`;
+    const text = `Bonjour ${user.name},\nVoici vos informations pour vous connecter à SunuPost :\n📱 Téléphone : ${phone}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Lien : https://sunupost.sn`;
     try {
       navigator.clipboard.writeText(text);
       setCopiedUserId(user.id);
@@ -1181,7 +1180,6 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
                 ) : (
                   filteredUsers.map((u: any) => {
                     const phone = u.phone || u.whatsappNumber || '';
-                    const pass = u.initialPassword || '(Défini à l\'inscription)';
                     const bName = u.businessName || u.profile?.businessName || u.name;
                     const isCopied = copiedUserId === u.id;
                     const planLabel = u.planTier === 'VIP_ANNUAL'
@@ -1191,7 +1189,7 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
                       : 'Découverte (7j)';
 
                     const waUrl = `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Bonjour ${u.name},\n\nBienvenue sur SunuPost ! Voici vos identifiants d'accès pour votre boutique ${bName} :\n\n📱 Identifiant (Téléphone) : ${phone}\n🔐 Mot de passe : ${pass}\n🌐 Accès à la plateforme : https://sunupost.sn\n\nVotre abonnement a été pris en compte. Restons en contact pour booster vos ventes !`
+                      `Bonjour ${u.name},\n\nBienvenue sur SunuPost ! Voici vos informations d'accès pour votre boutique ${bName} :\n\n📱 Identifiant (Téléphone) : ${phone}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Accès à la plateforme : https://sunupost.sn\n\nVotre abonnement a été pris en compte. Restons en contact pour booster vos ventes !`
                     )}`;
 
                     return (
@@ -1221,8 +1219,8 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
                             </div>
                             <div className="flex items-center justify-between text-slate-600">
                               <span className="text-[10px] text-slate-400 font-sans font-medium">Mot de passe :</span>
-                              <span className="font-black text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                {pass}
+                              <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[10px]">
+                                Protégé (Chiffré)
                               </span>
                             </div>
                             {u.createdAt && (
@@ -1324,11 +1322,10 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
                     ) : (
                       filteredUsers.map((u: any) => {
                         const phone = u.phone || u.whatsappNumber || '';
-                        const pass = u.initialPassword || '(Défini lors de l\'inscription)';
                         const bName = u.businessName || u.profile?.businessName || u.name;
                         const isCopied = copiedUserId === u.id;
                         const waUrl = `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                          `Bonjour ${u.name},\n\nBienvenue sur SunuPost ! Voici vos identifiants d'accès pour votre boutique ${bName} :\n\n📱 Identifiant (Téléphone) : ${phone}\n🔐 Mot de passe : ${pass}\n🌐 Accès à la plateforme : https://sunupost.sn\n\nN'hésitez pas si vous avez des questions !`
+                          `Bonjour ${u.name},\n\nBienvenue sur SunuPost ! Voici vos informations d'accès pour votre boutique ${bName} :\n\n📱 Identifiant (Téléphone) : ${phone}\n🔐 Mot de passe : (Défini lors de votre inscription)\n🌐 Accès à la plateforme : https://sunupost.sn\n\nN'hésitez pas si vous avez des questions !`
                         )}`;
 
                         return (
@@ -1351,8 +1348,8 @@ export const PinenSuperAdminDashboard: React.FC<PinenSuperAdminDashboardProps> =
                                 <div className="font-mono text-slate-900 font-bold text-[11px] flex items-center gap-1.5">
                                   <span>{phone || 'Sans tél'}</span>
                                 </div>
-                                <div className="font-mono text-emerald-800 font-black text-[11px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 inline-block">
-                                  MDP: {pass}
+                                <div className="font-mono text-emerald-800 font-bold text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 inline-block">
+                                  Sécurisé (PBKDF2)
                                 </div>
                                 <div className="flex items-center gap-1 pt-0.5">
                                   <button

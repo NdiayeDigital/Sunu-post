@@ -185,12 +185,12 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                  Supabase PostgreSQL Connecté
+                  {supabaseStatus?.connected ? 'Supabase PostgreSQL Connecté' : 'Firebase Firestore Actif (Principal)'}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-                  rnipfwkqbwmsrtwijqxd.supabase.co
+                  {supabaseStatus?.connected ? 'rnipfwkqbwmsrtwijqxd.supabase.co' : 'ai-studio-sunupost (Firestore Cloud)'}
                 </span>
-                {supabaseStatus?.latencyMs && (
+                {supabaseStatus?.latencyMs > 0 && (
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/50 flex items-center gap-1 font-mono">
                     <Activity className="w-3 h-3" />
                     {supabaseStatus.latencyMs} ms
@@ -198,7 +198,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Stockage central persistant avec 10 tables actives : commerçants, abonnements, encaissements Wave et idées éditoriales synchronisés.
+                Stockage persistant synchronisé : marchands, abonnements, encaissements Wave et idées éditoriales protégés.
               </p>
             </div>
           </div>

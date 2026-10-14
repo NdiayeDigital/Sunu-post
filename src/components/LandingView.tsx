@@ -36,9 +36,7 @@ import {
   RefundPolicyModal, 
   LegalNoticeModal 
 } from './legal';
-import { WaveLogo, WAVE_PAYMENT_URL } from './WaveLogo';
-import { WavePaymentModal } from './payment/WavePaymentModal';
-import { executeWaveRedirect, DEFAULT_WAVE_URL } from '../utils/paymentRedirect';
+import { WaveLogo } from './WaveLogo';
 import { saveUserSession, getSavedCredentials } from '../utils/offlineStorage';
 
 interface LandingViewProps {
@@ -81,113 +79,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const [showLegalNoticeModal, setShowLegalNoticeModal] = React.useState(false);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
-  // Direct Wave Payment Modal state (no login/register required)
-  const [showWaveModal, setShowWaveModal] = React.useState(false);
-  const [selectedWavePlan, setSelectedWavePlan] = React.useState<any>(null);
-
-  // Quick 1-step Free Trial modal (no password, no login required)
-  const [showQuickTrialModal, setShowQuickTrialModal] = React.useState(false);
-  const [quickShopName, setQuickShopName] = React.useState('');
-  const [quickSectorId, setQuickSectorId] = React.useState('sec_ecommerce');
-  const [isActivatingTrial, setIsActivatingTrial] = React.useState(false);
-
-  // Direct registration flow as in standard applications
+  // Authenticated registration flow with pre-selected plan
   const handleOpenRegisterWithPlan = (planId: string = 'plan_mensuel_pro') => {
     setSelectedPlanForRegister(planId);
     setShowRegisterModal(true);
   };
 
-  const handleOpenWaveModal = (plan: any) => {
-    setSelectedWavePlan(plan);
-    setShowWaveModal(true);
-    handleDirectWavePayment(plan.id);
-  };
-
-  const handleOpenQuickTrial = (planId: string = 'plan_decouverte') => {
-    setSelectedPlanForRegister(planId);
-    setShowQuickTrialModal(true);
-  };
-
-  const handleConfirmQuickTrial = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setIsActivatingTrial(true);
-    const shop = quickShopName.trim() || 'Ma Boutique SunuPost';
-    const randId = Date.now().toString().slice(-6);
-    try {
-      await onCompleteRegistration({
-        email: `boutique.${randId}@sunupost.sn`,
-        firstName: shop.split(' ')[0] || 'Commerçant',
-        lastName: shop.split(' ').slice(1).join(' ') || 'SunuPost',
-        phone: '+221 77 000 00 00',
-        businessName: shop,
-        sectorId: quickSectorId || 'sec_ecommerce',
-        locationId: 'loc_dakar_centre',
-        neighborhood: 'Dakar',
-        description: `Commerce et vente de ${shop}`,
-        whatsappNumber: '+221 77 000 00 00',
-        targetAudience: 'Clients locaux sur WhatsApp et réseaux sociaux',
-        selectedPlanId: 'plan_decouverte'
-      });
-      setShowQuickTrialModal(false);
-    } catch {
-      onDirectLogin(`usr_${Date.now()}`);
-      setShowQuickTrialModal(false);
-    } finally {
-      setIsActivatingTrial(false);
-    }
-  };
-
-  const handlePaidPlanSuccess = async () => {
-    const targetPlan = selectedWavePlan || PLANS[1];
-    const randId = Date.now().toString().slice(-6);
-    try {
-      await onCompleteRegistration({
-        email: `client.wave.${randId}@sunupost.sn`,
-        firstName: 'Commerçant',
-        lastName: 'Abonné Wave',
-        phone: localStorage.getItem('sunupost_pending_payment_phone') || '+221 77 000 00 00',
-        businessName: 'Ma Boutique Pro',
-        sectorId: 'sec_ecommerce',
-        locationId: 'loc_dakar_centre',
-        neighborhood: 'Dakar',
-        description: 'Abonnement officiel Wave SunuPost',
-        whatsappNumber: localStorage.getItem('sunupost_pending_payment_phone') || '+221 77 000 00 00',
-        targetAudience: 'Clients au Sénégal',
-        selectedPlanId: targetPlan.id
-      });
-      setShowWaveModal(false);
-    } catch {
-      onDirectLogin(`usr_${Date.now()}`);
-      setShowWaveModal(false);
-    }
-  };
-
-  // Direct redirection to official Wave Sénégal payment page
-  const handleDirectWavePayment = async (planId: string) => {
-    const targetPlan = PLANS.find(p => p.id === planId) || PLANS[1];
-    try {
-      const data = await safeFetchJson('/api/payments/wave/create-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          planId,
-          provider: 'WAVE'
-        })
-      });
-      const checkoutUrl = data?.data?.checkoutUrl || WAVE_PAYMENT_URL;
-      const ref = data?.data?.reference || `WAVE-SN-${Date.now().toString().slice(-6)}`;
-
-      try {
-        localStorage.setItem('sunupost_pending_payment_ref', ref);
-        localStorage.setItem('sunupost_pending_payment_plan', planId);
-      } catch {}
-
-      // Redirection immédiate multi-mécanismes vers le lien officiel Wave
-      executeWaveRedirect(checkoutUrl);
-    } catch {
-      executeWaveRedirect(WAVE_PAYMENT_URL);
-    }
-  };
 
   const handleCompleteRegistrationWithRedirect = async (userData: {
     email: string;
@@ -436,7 +333,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               whileHover={{ scale: 1.03, boxShadow: '0 10px 25px -5px rgba(200, 91, 40, 0.4)' }}
               whileTap={{ scale: 0.97 }}
               id="btn-hero-register"
-              onClick={() => handleOpenQuickTrial('plan_decouverte')}
+              onClick={() => handleOpenRegisterWithPlan('plan_decouverte')}
               className="w-full sm:w-auto px-7 sm:px-9 py-3.5 sm:py-4 rounded-2xl bg-[#c85b28] hover:bg-[#b34e1e] text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 transition-all cursor-pointer touch-target"
             >
               <span>Démarrer mon essai gratuit 7 jours</span>
@@ -727,47 +624,44 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     </div>
                   </div>
 
-                  {plan.priceXof > 0 ? (
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        id={`btn-wave-direct-${plan.id}`}
-                        onClick={() => handleOpenWaveModal(plan)}
-                        className={`w-full py-3.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
-                          isPopular
-                            ? 'bg-[#1DC3F4] hover:bg-[#18aedb] text-slate-950 shadow-sky-500/20'
-                            : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-emerald-700/20'
-                        }`}
-                      >
-                        <WaveLogo size={18} variant="badge" />
-                        <span>
-                          {plan.id === 'plan_annuel_vip'
-                            ? 'Payer l’offre annuelle Wave (39 900 F)'
-                            : 'Payer avec Wave (4 900 F)'}
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                      <p className="text-[10px] text-center text-slate-500 font-medium">
-                        Paiement direct Wave • Aucun mot de passe requis
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        id={`btn-free-trial-${plan.id}`}
-                        onClick={() => handleOpenQuickTrial(plan.id)}
-                        className="w-full py-3.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer bg-slate-900 hover:bg-slate-800 text-white shadow-md shadow-slate-900/10"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-400" />
-                        <span>Démarrer l'essai gratuit 7 jours</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                      <p className="text-[10px] text-center text-slate-500 font-medium">
-                        Accès immédiat • 100% sans mot de passe
-                      </p>
-                    </div>
-                  )}
+                  <div className="space-y-2.5 pt-2">
+                    <button
+                      type="button"
+                      id={`btn-plan-register-${plan.id}`}
+                      onClick={() => handleOpenRegisterWithPlan(plan.id)}
+                      className={`w-full py-3.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
+                        isPopular
+                          ? 'bg-[#c85b28] hover:bg-[#b34e1e] text-white shadow-[#c85b28]/25'
+                          : plan.priceXof > 0
+                          ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-slate-900/10'
+                          : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-emerald-700/20'
+                      }`}
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>
+                        {plan.priceXof === 0
+                          ? "S'inscrire (Essai gratuit 7 jours)"
+                          : `S'inscrire (${plan.name})`}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+
+                    <button
+                      type="button"
+                      id={`btn-plan-login-${plan.id}`}
+                      onClick={() => setShowLoginModal(true)}
+                      className="w-full py-2.5 rounded-xl text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200"
+                    >
+                      <Lock className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Déjà un compte ? Se connecter</span>
+                    </button>
+
+                    <p className="text-[10px] text-center text-slate-500 font-medium leading-tight">
+                      {plan.priceXof > 0
+                        ? "Pack gratuit 7j actif dès l'inscription • En attente de validation admin"
+                        : "Accès immédiat 7 jours 100% gratuit • Sans engagement"}
+                    </p>
+                  </div>
                 </div>
               );
             })}
@@ -822,7 +716,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
-              onClick={() => handleOpenQuickTrial('plan_decouverte')}
+              onClick={() => handleOpenRegisterWithPlan('plan_decouverte')}
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[#c85b28] hover:bg-[#b34e1e] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer touch-target"
             >
               <Sparkles className="w-4 h-4 text-[#f5b301]" />
@@ -992,97 +886,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
         }}
       />
 
-      {/* Direct Wave Payment Modal - accessible sans compte obligatoire */}
-      <WavePaymentModal
-        isOpen={showWaveModal}
-        onClose={() => setShowWaveModal(false)}
-        checkoutUrl={WAVE_PAYMENT_URL}
-        planName={selectedWavePlan?.name || 'Pack Mensuel Pro'}
-        amountXof={selectedWavePlan?.priceXof || 4900}
-        onPaymentSuccess={handlePaidPlanSuccess}
-      />
-
-      {/* Quick 1-Step Free Trial Modal - 100% sans mot de passe */}
-      {showQuickTrialModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
-          <div
-            className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowQuickTrialModal(false)}
-          />
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden z-10 p-6 space-y-6 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2.5 bg-amber-500/10 text-amber-600 rounded-2xl border border-amber-500/20">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-black text-slate-900 text-lg">Essai Gratuit 7 Jours</h3>
-                  <p className="text-xs text-slate-500">Accès immédiat • 100% sans mot de passe</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowQuickTrialModal(false)}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmQuickTrial} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Nom de votre boutique ou activité
-                </label>
-                <input
-                  type="text"
-                  value={quickShopName}
-                  onChange={e => setQuickShopName(e.target.value)}
-                  placeholder="Ex : Dakar Fashion, Keur Yaay..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Secteur d'activité
-                </label>
-                <select
-                  value={quickSectorId}
-                  onChange={e => setQuickSectorId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none bg-white"
-                >
-                  {SECTORS.map(sec => (
-                    <option key={sec.id} value={sec.id}>
-                      {sec.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center gap-2.5 text-xs text-emerald-800">
-                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>7 jours offerts sans engagement ni carte bancaire.</span>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isActivatingTrial}
-                className="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-md shadow-emerald-700/20 active:scale-98 disabled:opacity-50"
-              >
-                {isActivatingTrial ? (
-                  <span>Activation en cours...</span>
-                ) : (
-                  <>
-                    <span>Accéder immédiatement à mes idées de vente</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

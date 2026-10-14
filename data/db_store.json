@@ -167,6 +167,29 @@
       "role": "ENTREPRENEUR",
       "status": "ACTIVE",
       "createdAt": "2026-10-12T00:46:41.690Z"
+    },
+    {
+      "id": "usr_1791985777758",
+      "email": "commercant.777758@sunupost.sn",
+      "phone": "+221 77 000 00 00",
+      "name": "Commerçant SunuPost",
+      "firstName": "Commerçant",
+      "lastName": "SunuPost",
+      "role": "ENTREPRENEUR",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-14T13:49:37.758Z"
+    },
+    {
+      "id": "usr_1791985787016",
+      "email": "client.wave.786560@sunupost.sn",
+      "phone": "+221 77 777 77 77",
+      "password": "pbkdf2$7bae177ca048c13bebf99f0171da573b$2b69e2c09b295a33954da2a229fd7b207b2f2d719e4f80f1f258be66cb49090d010b686c159da280a7abecaedf1c7e4d4db99c657752b409ed7cfa038e56c560",
+      "name": "Commerçant Abonné Wave",
+      "firstName": "Commerçant",
+      "lastName": "Abonné Wave",
+      "role": "ENTREPRENEUR",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-14T13:49:47.017Z"
     }
   ],
   "profiles": [
@@ -1498,6 +1521,173 @@
         "primaryAudienceGoal": "Augmenter les commandes WhatsApp directes à Dakar",
         "updatedAt": "2026-10-12T00:46:41.690Z"
       }
+    },
+    {
+      "id": "prof_1791985777758",
+      "userId": "usr_1791985777758",
+      "businessName": "Boutique SunuPost",
+      "sectorId": "sec_ecommerce",
+      "locationId": "loc_dakar_parcelles",
+      "neighborhood": "Dakar, Sénégal",
+      "description": "Boutique Commerçant",
+      "targetAudience": "Clients WhatsApp, Mobile Money & Cartes",
+      "whatsappNumber": "+221 77 000 00 00",
+      "preferredLanguage": "mixte",
+      "tone": "chaleureux",
+      "keyOffers": [
+        "Abonnement SunuPost"
+      ]
+    },
+    {
+      "id": "prof_1791985787017",
+      "userId": "usr_1791985787016",
+      "businessName": "Ma Boutique Pro",
+      "sectorId": "sec_ecommerce",
+      "locationId": "loc_dakar_centre",
+      "neighborhood": "Dakar",
+      "description": "Abonnement officiel Wave SunuPost",
+      "targetAudience": "Clients au Sénégal",
+      "whatsappNumber": "+221 777777777",
+      "preferredLanguage": "mixte",
+      "tone": "chaleureux",
+      "keyOffers": [
+        "Nouveautés de la semaine",
+        "Paiement Wave & OM acceptés",
+        "Livraison rapide"
+      ],
+      "editorialSchedule": {
+        "id": "sched_usr_1791985787016",
+        "userId": "usr_1791985787016",
+        "frequency": "equilibre_3j",
+        "frequencyLabel": "Rythme Régulier (4 jours recommandés pour le Sénégal)",
+        "activeDaysCount": 4,
+        "slots": [
+          {
+            "id": "slot_1",
+            "dayOfWeek": "lundi",
+            "dayNumber": 1,
+            "dayNameFr": "Lundi",
+            "timeSlot": "09:00",
+            "peakHourLabel": "Matinée Réveil",
+            "theme": "Nouveaux Arrivages E-commerce & Produits Tendance",
+            "objective": "vente_directe",
+            "objectiveLabel": "Arrivage & Vente",
+            "channels": [
+              "whatsapp",
+              "tiktok"
+            ],
+            "enabled": true,
+            "notes": "Présenter le produit phare de la semaine avec prix en FCFA"
+          },
+          {
+            "id": "slot_2",
+            "dayOfWeek": "mardi",
+            "dayNumber": 2,
+            "dayNameFr": "Mardi",
+            "timeSlot": "12:45",
+            "peakHourLabel": "Pause Déjeuner",
+            "theme": "Démonstration Produit en Vidéo & Déballage Colis",
+            "objective": "engagement",
+            "objectiveLabel": "Démonstration réelle",
+            "channels": [
+              "whatsapp",
+              "instagram"
+            ],
+            "enabled": false
+          },
+          {
+            "id": "slot_3",
+            "dayOfWeek": "mercredi",
+            "dayNumber": 3,
+            "dayNameFr": "Mercredi",
+            "timeSlot": "13:00",
+            "peakHourLabel": "Pause Déjeuner",
+            "theme": "Zoom Caractéristiques & Avantages Clients Concrets",
+            "objective": "notoriete",
+            "objectiveLabel": "Qualité & Valeur",
+            "channels": [
+              "whatsapp",
+              "facebook"
+            ],
+            "enabled": true,
+            "notes": "Mettre l’accent sur la résolution d’un problème quotidien"
+          },
+          {
+            "id": "slot_4",
+            "dayOfWeek": "jeudi",
+            "dayNumber": 4,
+            "dayNameFr": "Jeudi",
+            "timeSlot": "17:30",
+            "peakHourLabel": "Descente du Travail",
+            "theme": "Preuve Sociale : Colis Clients Expédiés & Retours Positifs",
+            "objective": "fidelisation",
+            "objectiveLabel": "Preuve sociale",
+            "channels": [
+              "whatsapp"
+            ],
+            "enabled": false
+          },
+          {
+            "id": "slot_5",
+            "dayOfWeek": "vendredi",
+            "dayNumber": 5,
+            "dayNameFr": "Vendredi",
+            "timeSlot": "10:30",
+            "peakHourLabel": "Matinée Al Jumaa",
+            "theme": "Spécial Al Jumaa : Pack Promo Flash 24h & Cadeau Surprise",
+            "objective": "urgence_promo",
+            "objectiveLabel": "Offre limitée",
+            "channels": [
+              "whatsapp",
+              "facebook",
+              "instagram"
+            ],
+            "enabled": true,
+            "notes": "Promotion limitée dans le temps pour susciter l’action immédiate"
+          },
+          {
+            "id": "slot_6",
+            "dayOfWeek": "samedi",
+            "dayNumber": 6,
+            "dayNameFr": "Samedi",
+            "timeSlot": "15:30",
+            "peakHourLabel": "Week-end Achats",
+            "theme": "Livraison Rapide le Jour Même à Dakar & Envois Régions",
+            "objective": "urgence_promo",
+            "objectiveLabel": "Livraison express",
+            "channels": [
+              "whatsapp",
+              "tiktok"
+            ],
+            "enabled": true,
+            "notes": "Mettre en avant le paiement à la livraison Wave ou espèces"
+          },
+          {
+            "id": "slot_7",
+            "dayOfWeek": "dimanche",
+            "dayNumber": 7,
+            "dayNameFr": "Dimanche",
+            "timeSlot": "20:30",
+            "peakHourLabel": "Soirée Détente",
+            "theme": "Dernières Pièces Disponibles & Réservations pour Lundi",
+            "objective": "fidelisation",
+            "objectiveLabel": "Réservations",
+            "channels": [
+              "whatsapp"
+            ],
+            "enabled": false
+          }
+        ],
+        "autoAdaptFeed": true,
+        "preferredPublishHours": [
+          "08:30",
+          "13:00",
+          "16:00"
+        ],
+        "culturalEventsEnabled": true,
+        "primaryAudienceGoal": "Augmenter les commandes WhatsApp directes à Dakar",
+        "updatedAt": "2026-10-14T13:49:47.018Z"
+      }
     }
   ],
   "subscriptions": [
@@ -1660,6 +1850,34 @@
       "endAt": "2026-10-19T00:46:41.690Z",
       "autoRenew": false,
       "paymentStatus": "NONE"
+    },
+    {
+      "id": "sub_1791985777758",
+      "userId": "usr_1791985777758",
+      "planId": "plan_mensuel_pro",
+      "status": "PENDING_VALIDATION",
+      "startAt": "2026-10-14T13:49:37.758Z",
+      "endAt": "2026-11-13T13:49:37.758Z",
+      "autoRenew": false,
+      "pendingPlanId": "plan_mensuel_pro",
+      "pendingPlanName": "Pack Mensuel Pro",
+      "paymentStatus": "PENDING_ADMIN",
+      "pendingPaymentRef": "WAVE-SN-382811",
+      "gracePeriodEndAt": "2026-10-15T13:49:37.759Z"
+    },
+    {
+      "id": "sub_1791985787018",
+      "userId": "usr_1791985787016",
+      "planId": "plan_mensuel_pro",
+      "status": "PENDING_VALIDATION",
+      "startAt": "2026-10-14T13:49:47.018Z",
+      "endAt": "2026-10-21T13:49:47.018Z",
+      "autoRenew": false,
+      "pendingPlanId": "plan_mensuel_pro",
+      "pendingPlanName": "Pack Mensuel Pro",
+      "pendingPaymentRef": "SAS-787018",
+      "paymentStatus": "PENDING_ADMIN",
+      "gracePeriodEndAt": "2026-10-15T13:49:47.018Z"
     }
   ],
   "assignments": [
@@ -1958,9 +2176,77 @@
       "weekStart": "2026-10-12",
       "deliveryStatus": "SENT",
       "sentAt": "2026-10-12T00:46:41.700Z"
+    },
+    {
+      "id": "asg_1791985787028_0",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_01",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "asg_1791985787029_1",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_02",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "asg_1791985787029_2",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_03",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "asg_1791985787029_3",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_04",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "asg_1791985787029_4",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_05",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "asg_1791985787029_5",
+      "userId": "usr_1791985787016",
+      "contentIdeaId": "cnt_ecom_06",
+      "weekStart": "2026-10-14",
+      "deliveryStatus": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
     }
   ],
   "payments": [
+    {
+      "id": "pay_1791985777759",
+      "userId": "usr_1791985777758",
+      "userName": "Commerçant SunuPost",
+      "userPhone": "+221 77 000 00 00",
+      "businessName": "Commerçant SunuPost",
+      "planId": "plan_mensuel_pro",
+      "planName": "Pack Mensuel Pro (4 900 FCFA)",
+      "amountXof": 4900,
+      "provider": "WAVE",
+      "reference": "WAVE-SN-382811",
+      "senderPhone": "+221 77 000 00 00",
+      "status": "PENDING_CONFIRMATION",
+      "estimatedValidationMinutes": 30,
+      "invoiceStatus": "PENDING",
+      "receiptNumber": "FAC-2026-5940",
+      "checkoutUrl": "https://pay.wave.com/m/M_sn_3AtJgZ5N3PNg/c/sn/",
+      "notes": "Déclaration client : « J'ai effectué mon paiement avec Wave Sénégal ». En attente de validation par l'administrateur.",
+      "createdAt": "2026-10-14T13:49:37.770Z"
+    },
     {
       "id": "pay_1791817777020",
       "userId": "usr_1789695745679",
@@ -2047,6 +2333,21 @@
       "reference": "SAS-SN-796560",
       "planId": "plan_mensuel_pro",
       "createdAt": "2026-09-20T00:29:27.917Z"
+    },
+    {
+      "id": "pay_1791985787018",
+      "userId": "usr_1791985787016",
+      "userName": "Commerçant Abonné Wave",
+      "userPhone": "+221 77 777 77 77",
+      "businessName": "Ma Boutique Pro",
+      "planId": "plan_mensuel_pro",
+      "planName": "Pack Mensuel Pro",
+      "amountXof": 4900,
+      "provider": "SASPAY",
+      "status": "PENDING_CONFIRMATION",
+      "reference": "SAS-787018",
+      "createdAt": "2026-10-14T13:49:47.018Z",
+      "notes": "Abonnement Pack Mensuel Pro choisi par le commerçant (En attente de validation SASPay par le Super Admin - Mode gratuit temporaire actif)"
     }
   ],
   "contentIdeas": [
@@ -3341,6 +3642,36 @@
   ],
   "notifications": [
     {
+      "id": "notif_reg_1791985787029",
+      "userId": "usr_admin_01",
+      "channel": "WHATSAPP",
+      "type": "REMINDER",
+      "title": "👤 Nouvelle Inscription Marchand",
+      "message": "Commerçant Abonné Wave (Ma Boutique Pro) s'est inscrit(e) - Tél: +221 77 777 77 77 - Formule: Pack Mensuel Pro",
+      "status": "SENT",
+      "sentAt": "2026-10-14T13:49:47.029Z"
+    },
+    {
+      "id": "notif_wave_paid_1791985786896",
+      "userId": "usr_admin_01",
+      "channel": "WHATSAPP",
+      "type": "REMINDER",
+      "title": "🌊 Paiement Wave Déclaré",
+      "message": "Commerçant SunuPost déclare avoir payé 4900 FCFA sur Wave (Réf: WAVE-SN-382811). À valider dans les paiements !",
+      "status": "SENT",
+      "sentAt": "2026-10-14T13:49:46.896Z"
+    },
+    {
+      "id": "notif_wave_init_1791985777774",
+      "userId": "usr_admin_01",
+      "channel": "WHATSAPP",
+      "type": "REMINDER",
+      "title": "🌊 Nouveau Paiement Wave Initié",
+      "message": "Commerçant SunuPost a ouvert le lien Wave pour régler 4900 FCFA (Pack Mensuel Pro) - Réf: WAVE-SN-382811",
+      "status": "SENT",
+      "sentAt": "2026-10-14T13:49:37.774Z"
+    },
+    {
       "id": "notif_reg_1791817776789",
       "userId": "usr_admin_01",
       "channel": "WHATSAPP",
@@ -3559,6 +3890,36 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "log_1791985787038_zjeg",
+      "actorId": "usr_1791985787016",
+      "actorEmail": "client.wave.786560@sunupost.sn",
+      "action": "REGISTRATION",
+      "entityType": "User",
+      "entityId": "usr_1791985787016",
+      "details": "Inscription enregistrée : Commerçant Abonné Wave (+221 77 777 77 77) - Boutique: Ma Boutique Pro",
+      "createdAt": "2026-10-14T13:49:47.038Z"
+    },
+    {
+      "id": "log_1791985786899_8jpe",
+      "actorId": "usr_1791985777758",
+      "actorEmail": "commercant.777758@sunupost.sn",
+      "action": "WAVE_DECLARED",
+      "entityType": "Payment",
+      "entityId": "pay_1791985777759",
+      "details": "Client a cliqué sur 'J'ai payé sur Wave'",
+      "createdAt": "2026-10-14T13:49:46.899Z"
+    },
+    {
+      "id": "log_1791985777775_ax6e",
+      "actorId": "usr_1791985777758",
+      "actorEmail": "commercant.777758@sunupost.sn",
+      "action": "PAYMENT_CHECKOUT",
+      "entityType": "Payment",
+      "entityId": "pay_1791985777759",
+      "details": "Paiement référence WAVE-SN-382811",
+      "createdAt": "2026-10-14T13:49:37.775Z"
+    },
     {
       "id": "log_1791917066840_w9xf",
       "actorId": "usr_admin_01",
@@ -3902,6 +4263,38 @@
   ],
   "usageEvents": [
     {
+      "id": "evt_1791985787018_idxb",
+      "userId": "usr_1791985787016",
+      "userEmail": "client.wave.786560@sunupost.sn",
+      "eventType": "PROFILE_COMPLETED",
+      "details": "Profil boutique configuré : Ma Boutique Pro (Dakar)",
+      "createdAt": "2026-10-14T13:49:47.018Z"
+    },
+    {
+      "id": "evt_1791985787018_4uzu",
+      "userId": "usr_1791985787016",
+      "userEmail": "client.wave.786560@sunupost.sn",
+      "eventType": "REGISTRATION",
+      "details": "Inscription complète : Commerçant Abonné Wave (client.wave.786560@sunupost.sn) - Période d'essai 7 jours activée",
+      "createdAt": "2026-10-14T13:49:47.018Z"
+    },
+    {
+      "id": "evt_1791985786899_qayd",
+      "userId": "usr_1791985777758",
+      "userEmail": "commercant.777758@sunupost.sn",
+      "eventType": "PAYMENT_INITIATED",
+      "details": "Déclaration Wave reçue pour WAVE-SN-382811 - En attente validation admin",
+      "createdAt": "2026-10-14T13:49:46.899Z"
+    },
+    {
+      "id": "evt_1791985777775_v86n",
+      "userId": "usr_1791985777758",
+      "userEmail": "commercant.777758@sunupost.sn",
+      "eventType": "PAYMENT_INITIATED",
+      "details": "Paiement généré pour Pack Mensuel Pro (4900 FCFA) - Validation 30 min",
+      "createdAt": "2026-10-14T13:49:37.775Z"
+    },
+    {
       "id": "evt_1791766001690_9zvj",
       "userId": "usr_1791766001688",
       "userEmail": "wa_221770001122@sunupost.sn",
@@ -4142,5 +4535,5 @@
       "createdAt": "2026-09-09T22:23:48.917Z"
     }
   ],
-  "savedAt": "2026-10-13T18:44:26.872Z"
+  "savedAt": "2026-10-14T13:49:47.039Z"
 }

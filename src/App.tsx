@@ -1253,7 +1253,7 @@ export default function App() {
                 onNavigateToIdeas={() => setActiveTab('ideas')}
               />
 
-              {/* Mode Essai Immédiat & Validation Wave Banner */}
+              {/* Mode Pack Gratuit 7j & Validation Admin Banner */}
               {(subscription?.isGracePeriodActive || subscription?.paymentStatus === 'PENDING_ADMIN' || subscription?.status === 'PENDING_VALIDATION') && (
                 <div className="mb-5 p-4 rounded-2xl bg-linear-to-r from-amber-500/10 via-emerald-500/10 to-teal-500/10 border border-amber-300 dark:border-amber-600/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-start sm:items-center gap-3">
@@ -1263,14 +1263,14 @@ export default function App() {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-xs sm:text-sm text-slate-900">
-                          ⚡ Règlement Wave en cours de validation • Accès Complet Actif
+                          ⚡ Souscription {subscription?.pendingPlanName || 'Pack Pro'} transmise • Pack Gratuit 7 jours actif
                         </span>
                         <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">
-                          Tableau de Bord Débloqué
+                          En attente validation admin
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                        Votre règlement Wave pour le <strong>{subscription?.pendingPlanName || 'Pack Pro'}</strong> est enregistré. Vous profitez d'un accès immédiat complet à toutes vos idées de la semaine et outils de publication sans aucune attente !
+                        Votre demande pour le <strong>{subscription?.pendingPlanName || 'Pack Pro'}</strong> est bien enregistrée. En attendant que l'administrateur valide votre paiement dans sa base de données, vous bénéficiez pleinement de votre <strong>pack gratuit de 7 jours</strong> pour booster vos ventes !
                       </p>
                     </div>
                   </div>

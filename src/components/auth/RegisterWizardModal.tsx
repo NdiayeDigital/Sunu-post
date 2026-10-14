@@ -1667,7 +1667,7 @@ export const RegisterWizardModal: React.FC<RegisterWizardModalProps> = ({
                           Votre demande pour le <strong className="font-bold">({currentPlan?.name || 'Pack Mensuel Pro'})</strong> a été enregistrée. L'administrateur SunuPost vérifie la réception de votre virement Wave pour activer votre formule définitive.
                         </p>
                         <p className="text-[11px] text-amber-900 leading-relaxed bg-white/70 p-2.5 rounded-xl border border-amber-200">
-                          ⚡ <strong className="font-bold">Accès Immédiat 24h Débloqué :</strong> Vous pouvez commencer à utiliser SunuPost dès maintenant pendant que l'administrateur effectue la validation !
+                          ⚡ <strong className="font-bold">Pack Gratuit 7 Jours Activé :</strong> Vous bénéficiez immédiatement du pack gratuit de 7 jours pour commencer à publier et vendre en attendant que l'administrateur valide votre paiement dans sa base de données !
                         </p>
                         {waveRef && (
                           <p className="text-[10px] font-mono text-amber-800 pt-1">
@@ -1684,7 +1684,7 @@ export const RegisterWizardModal: React.FC<RegisterWizardModalProps> = ({
                         className="w-full py-3.5 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-sm shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 transition cursor-pointer"
                       >
                         <Sparkles className="w-4 h-4" />
-                        <span>Entrer directement sur la plateforme →</span>
+                        <span>Accéder avec mon Pack Gratuit 7 jours →</span>
                       </button>
 
                       <div className="flex items-center justify-between gap-3 pt-1">

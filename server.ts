@@ -1054,26 +1054,27 @@ function getComputedSubscription(userId: string): (Subscription & { plan?: Plan;
   const hasHadPaidSubscription = Boolean(validatedPaidPayment);
 
   if (sub.status === 'PENDING_VALIDATION' || sub.paymentStatus === 'PENDING_ADMIN') {
-    const graceEndMs = sub.gracePeriodEndAt ? new Date(sub.gracePeriodEndAt).getTime() : 0;
+    const startMs = new Date(sub.startAt || user?.createdAt || Date.now()).getTime();
+    const trialDurationMs = 7 * 24 * 60 * 60 * 1000; // Pack gratuit de 7 jours en attente de validation admin
+    const endMs = startMs + trialDurationMs;
     const now = Date.now();
-    const isGracePeriodActive = graceEndMs > now;
-    const graceHoursLeft = isGracePeriodActive
-      ? Math.max(1, Math.ceil((graceEndMs - now) / (3600 * 1000)))
-      : 0;
+    const isExpired = now >= endMs;
+    const daysLeft = isExpired ? 0 : Math.max(1, Math.ceil((endMs - now) / (24 * 60 * 60 * 1000)));
 
     return {
       ...sub,
       plan,
-      trialDaysTotal: 1,
-      trialDaysLeft: isGracePeriodActive ? 1 : 0,
-      daysLeft: isGracePeriodActive ? 1 : 0,
-      isExpired: !isGracePeriodActive,
-      isTrialExpired: !isGracePeriodActive,
+      trialDaysTotal: 7,
+      trialDaysLeft: daysLeft,
+      daysLeft,
+      isExpired,
+      isTrialExpired: isExpired,
       hasHadPaidSubscription: false,
       isPendingAdmin: true,
-      gracePeriodEndAt: sub.gracePeriodEndAt,
-      isGracePeriodActive,
-      graceHoursLeft
+      pendingPlanId: sub.pendingPlanId,
+      pendingPlanName: sub.pendingPlanName,
+      isGracePeriodActive: !isExpired,
+      graceHoursLeft: daysLeft * 24
     };
   }
   // Admin users are always active and not constrained by trial
@@ -2527,11 +2528,13 @@ app.use((req, res, next) => {
           existingSub = {
             id: `sub_${Date.now()}`,
             userId: existingUser.id,
-            planId: isPaid ? chosenPlan.id : 'plan_decouverte',
+            planId: 'plan_decouverte',
             status: isPaid ? 'PENDING_VALIDATION' : 'TRIAL',
             startAt: new Date().toISOString(),
             endAt: new Date(Date.now() + 7 * 86400000).toISOString(),
             autoRenew: false,
+            pendingPlanId: isPaid ? chosenPlan.id : undefined,
+            pendingPlanName: isPaid ? chosenPlan.name : undefined,
             paymentStatus: isPaid ? 'PENDING_ADMIN' : 'NONE'
           };
           subscriptions.push(existingSub);
@@ -2549,11 +2552,12 @@ app.use((req, res, next) => {
             // Clear any lingering pending payment block
             payments = payments.filter(p => p.userId !== existingUser.id || p.status === 'PAID');
           } else {
+            existingSub.planId = 'plan_decouverte';
             existingSub.pendingPlanId = chosenPlan.id;
             existingSub.pendingPlanName = chosenPlan.name;
             existingSub.paymentStatus = 'PENDING_ADMIN';
             existingSub.status = 'PENDING_VALIDATION';
-            existingSub.gracePeriodEndAt = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+            existingSub.endAt = new Date(Date.now() + 7 * 86400000).toISOString();
           }
         }
 
@@ -2690,7 +2694,7 @@ app.use((req, res, next) => {
       existingSub = {
         id: `sub_${Date.now()}`,
         userId: userToUse.id,
-        planId: isPaidPlan ? chosenPlan.id : 'plan_decouverte',
+        planId: 'plan_decouverte',
         status: isPaidPlan ? 'PENDING_VALIDATION' : 'TRIAL',
         startAt: nowIso,
         endAt: trialEndIso,
@@ -2698,12 +2702,11 @@ app.use((req, res, next) => {
         pendingPlanId: isPaidPlan ? chosenPlan.id : undefined,
         pendingPlanName: isPaidPlan ? chosenPlan.name : undefined,
         pendingPaymentRef: isPaidPlan ? genRef : undefined,
-        paymentStatus: isPaidPlan ? 'PENDING_ADMIN' : 'NONE',
-        gracePeriodEndAt: isPaidPlan ? graceEndIso : undefined
+        paymentStatus: isPaidPlan ? 'PENDING_ADMIN' : 'NONE'
       };
       subscriptions.push(existingSub);
     } else {
-      existingSub.planId = isPaidPlan ? chosenPlan.id : 'plan_decouverte';
+      existingSub.planId = 'plan_decouverte';
       existingSub.status = isPaidPlan ? 'PENDING_VALIDATION' : 'TRIAL';
       existingSub.startAt = nowIso;
       existingSub.endAt = trialEndIso;
@@ -2712,7 +2715,6 @@ app.use((req, res, next) => {
         existingSub.pendingPlanName = chosenPlan.name;
         existingSub.pendingPaymentRef = genRef;
         existingSub.paymentStatus = 'PENDING_ADMIN';
-        existingSub.gracePeriodEndAt = graceEndIso;
       }
     }
 

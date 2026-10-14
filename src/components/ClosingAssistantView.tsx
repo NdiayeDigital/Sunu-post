@@ -19,7 +19,8 @@ import {
   AlertTriangle,
   FileText,
   Lightbulb,
-  Users
+  Users,
+  Flame
 } from 'lucide-react';
 import { BusinessProfile, User, Subscription } from '../types';
 import {
@@ -30,12 +31,14 @@ import {
 } from '../data/closingReferenceGuide';
 import { safeFetchJson } from '../utils/safeFetch';
 import { WhatsAppBroadcastTab } from './closing/WhatsAppBroadcastTab';
+import { ClosingAdsStudioView } from './ClosingAdsStudioView';
 
 interface ClosingAssistantViewProps {
   currentUser: User;
   profile: BusinessProfile | null;
   subscription: Subscription | null;
   onNavigateToTab?: (tab: string) => void;
+  defaultSubTab?: 'generator' | 'broadcast' | 'directory' | 'principles' | 'ads';
 }
 
 interface ClosingResponseOption {
@@ -121,9 +124,10 @@ export const ClosingAssistantView: React.FC<ClosingAssistantViewProps> = ({
   currentUser,
   profile,
   subscription,
-  onNavigateToTab
+  onNavigateToTab,
+  defaultSubTab = 'generator'
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'generator' | 'broadcast' | 'directory' | 'principles'>('generator');
+  const [activeSubTab, setActiveSubTab] = useState<'generator' | 'broadcast' | 'directory' | 'principles' | 'ads'>(defaultSubTab);
   const [clientMessage, setClientMessage] = useState('');
   const [productName, setProductName] = useState('');
   const [price, setPrice] = useState('');
@@ -335,6 +339,20 @@ export const ClosingAssistantView: React.FC<ClosingAssistantViewProps> = ({
             >
               <Lightbulb className="w-3.5 h-3.5" />
               <span>Les 8 Principes Transversaux</span>
+            </button>
+
+            <button
+              type="button"
+              id="tab-closing-ads"
+              onClick={() => setActiveSubTab('ads')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                activeSubTab === 'ads'
+                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/20'
+                  : 'bg-slate-800/80 hover:bg-slate-700 text-amber-300'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5 text-amber-400" />
+              <span>Studio TikTok & Pubs Ads</span>
             </button>
           </div>
         </div>
@@ -908,6 +926,22 @@ export const ClosingAssistantView: React.FC<ClosingAssistantViewProps> = ({
               </ul>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* VIEW 5: TIKTOK & PUBS ADS STUDIO */}
+      {activeSubTab === 'ads' && (
+        <div className="pt-2">
+          <ClosingAdsStudioView
+            currentUser={currentUser}
+            profile={profile}
+            onSelectContent={(text) => {
+              navigator.clipboard.writeText(text);
+            }}
+            onOpenWhatsAppSupport={() => {
+              window.open('https://wa.me/221776064596', '_blank');
+            }}
+          />
         </div>
       )}
     </div>

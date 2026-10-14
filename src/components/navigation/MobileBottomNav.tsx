@@ -161,12 +161,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <span className="truncate">Idées</span>
           </button>
 
-          {/* 3. TikTok & Pubs */}
+          {/* 3. Closing WhatsApp & Ads */}
           <button
-            id="mobile-nav-closing-ads"
-            onClick={() => handleClientTabClick('closing-ads')}
+            id="mobile-nav-closing"
+            onClick={() => handleClientTabClick('closing')}
             className={`flex flex-col items-center justify-center gap-1 py-1 px-0.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer ${
-              activeTab === 'closing-ads'
+              activeTab === 'closing' || activeTab === 'closing-ads'
                 ? 'bg-[#c85b28] text-white shadow-xs font-black'
                 : isTrialExpired
                 ? 'text-slate-400 hover:text-slate-600'
@@ -174,7 +174,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             }`}
           >
             {isTrialExpired ? <Lock className="w-4 h-4 text-red-500" /> : <Flame className="w-4 h-4 text-amber-500" />}
-            <span className="truncate">TikTok</span>
+            <span className="truncate">Closing</span>
           </button>
 
           {/* 4. Abonnement Wave */}

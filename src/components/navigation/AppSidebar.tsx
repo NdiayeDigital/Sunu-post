@@ -253,7 +253,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           </>
         ) : (
           /* =======================================================
-             MERCHANT CLIENT NAVIGATION MENU
+             MERCHANT CLIENT NAVIGATION MENU (SIMPLIFIED & POWERFUL)
           ======================================================= */
           <>
             {/* 1. Accueil */}
@@ -288,17 +288,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               }`}
             >
               {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <Sparkles className="w-4 h-4 shrink-0" />}
-              <span className="flex-1 truncate">Mes Idées de Vente</span>
+              <span className="flex-1 truncate">Idées de Vente (Hebdo)</span>
               {activeTab === 'ideas' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </button>
 
-            {/* 3. TikTok & Pubs Ads */}
+            {/* 3. Closing WhatsApp & Pubs Ads */}
             <button
               type="button"
-              id="sidebar-nav-closing-ads"
-              onClick={() => handleClientTabClick('closing-ads')}
+              id="sidebar-nav-closing"
+              onClick={() => handleClientTabClick('closing')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer ${
-                activeTab === 'closing-ads'
+                activeTab === 'closing' || activeTab === 'closing-ads'
                   ? 'bg-[#c85b28] text-white shadow-xs shadow-[#c85b28]/30 font-black'
                   : isTrialExpired
                   ? 'text-slate-400 hover:text-slate-600'
@@ -306,17 +306,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               }`}
             >
               {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <Flame className="w-4 h-4 text-amber-500 shrink-0" />}
-              <span className="flex-1 truncate">TikTok & Pubs Ads</span>
-              {activeTab === 'closing-ads' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+              <span className="flex-1 truncate">Closing WhatsApp & Ads</span>
+              {(activeTab === 'closing' || activeTab === 'closing-ads') && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </button>
 
-            {/* 4. Catalogue & Fiches */}
+            {/* 4. Catalogue & Produits */}
             <button
               type="button"
               id="sidebar-nav-catalog"
               onClick={() => handleClientTabClick('catalog')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer ${
-                activeTab === 'catalog'
+                activeTab === 'catalog' || activeTab === 'products'
                   ? 'bg-[#c85b28] text-white shadow-xs shadow-[#c85b28]/30 font-black'
                   : isTrialExpired
                   ? 'text-slate-400 hover:text-slate-600'
@@ -325,18 +325,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             >
               {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <Package className="w-4 h-4 shrink-0" />}
               <span className="flex-1 truncate">Catalogue Produits</span>
-              {activeTab === 'catalog' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-            </button>
-
-            {/* Calendrier Éditorial Commercial */}
-            <button
-              type="button"
-              id="sidebar-nav-calendar"
-              onClick={() => onOpenEditorialCalendar?.()}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-            >
-              <CalendarDays className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="flex-1 truncate">Calendrier Éditorial</span>
+              {(activeTab === 'catalog' || activeTab === 'products') && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </button>
 
             {/* 5. Mon Abonnement */}
@@ -351,29 +340,27 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               }`}
             >
               <CreditCard className="w-4 h-4 shrink-0" />
-              <span className="flex-1 truncate">Mon Abonnement</span>
+              <span className="flex-1 truncate">Mon Abonnement Wave</span>
               {activeTab === 'subscription' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </button>
 
-            {/* 6. Historique */}
+            {/* Séparateur pour Outils Complémentaires */}
+            <div className="pt-2 pb-1">
+              <div className="border-t border-slate-200/80 my-1" />
+            </div>
+
+            {/* Calendrier Éditorial Commercial */}
             <button
               type="button"
-              id="sidebar-nav-history"
-              onClick={() => handleClientTabClick('history')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer ${
-                activeTab === 'history'
-                  ? 'bg-[#c85b28] text-white shadow-xs shadow-[#c85b28]/30 font-black'
-                  : isTrialExpired
-                  ? 'text-slate-400 hover:text-slate-600'
-                  : 'text-slate-700 hover:text-slate-950 hover:bg-slate-100'
-              }`}
+              id="sidebar-nav-calendar"
+              onClick={() => onOpenEditorialCalendar?.()}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer text-slate-700 hover:text-slate-950 hover:bg-slate-100"
             >
-              {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <History className="w-4 h-4 shrink-0" />}
-              <span className="flex-1 truncate">Historique</span>
-              {activeTab === 'history' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+              <CalendarDays className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span className="flex-1 truncate">Calendrier Éditorial</span>
             </button>
 
-            {/* 7. Profil Boutique */}
+            {/* Profil Boutique */}
             <button
               type="button"
               id="sidebar-nav-profile"

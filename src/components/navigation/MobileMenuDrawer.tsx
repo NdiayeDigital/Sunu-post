@@ -326,21 +326,21 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                 }`}
               >
                 {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <Sparkles className="w-4 h-4 shrink-0 text-emerald-600" />}
-                <span className="flex-1 truncate">Mes Idées de Vente (WhatsApp)</span>
+                <span className="flex-1 truncate">Mes Idées de Vente (Hebdo)</span>
               </button>
 
-              {/* 3. TikTok & Ads */}
+              {/* 3. Closing WhatsApp & Pubs Ads */}
               <button
                 type="button"
-                onClick={() => handleNavClick('closing-ads')}
+                onClick={() => handleNavClick('closing')}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer ${
-                  activeTab === 'closing-ads'
+                  activeTab === 'closing' || activeTab === 'closing-ads'
                     ? 'bg-[#c85b28] text-white shadow-xs font-black'
                     : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <Flame className="w-4 h-4 shrink-0 text-amber-500" />}
-                <span className="flex-1 truncate">TikTok & Scénarios Pubs</span>
+                <span className="flex-1 truncate">Closing WhatsApp & Ads</span>
               </button>
 
               {/* 4. Catalogue Produits */}
@@ -348,7 +348,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                 type="button"
                 onClick={() => handleNavClick('catalog')}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer ${
-                  activeTab === 'catalog'
+                  activeTab === 'catalog' || activeTab === 'products'
                     ? 'bg-[#c85b28] text-white shadow-xs font-black'
                     : 'text-slate-700 hover:bg-slate-100'
                 }`}
@@ -357,31 +357,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                 <span className="flex-1 truncate">Catalogue Produits</span>
               </button>
 
-              {/* 5. Assistant de Closing */}
-              <button
-                type="button"
-                onClick={() => handleNavClick('closing')}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer ${
-                  activeTab === 'closing'
-                    ? 'bg-[#c85b28] text-white shadow-xs font-black'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <MessageSquare className="w-4 h-4 shrink-0 text-teal-600" />}
-                <span className="flex-1 truncate">Assistant de Closing WhatsApp</span>
-              </button>
-
-              {/* 6. Calendrier Éditorial */}
-              <button
-                type="button"
-                onClick={handleCalendarClick}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer text-slate-700 hover:bg-slate-100"
-              >
-                <CalendarDays className="w-4 h-4 shrink-0 text-emerald-600" />
-                <span className="flex-1 truncate">Calendrier Éditorial Commercial</span>
-              </button>
-
-              {/* 7. Mon Abonnement */}
+              {/* 5. Mon Abonnement */}
               <button
                 type="button"
                 onClick={() => handleNavClick('subscription')}
@@ -392,25 +368,25 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                 }`}
               >
                 <CreditCard className="w-4 h-4 shrink-0 text-sky-600" />
-                <span className="flex-1 truncate">Mon Abonnement & Paiement Wave</span>
+                <span className="flex-1 truncate">Mon Abonnement Wave</span>
                 {isPaid && <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Actif</span>}
               </button>
 
-              {/* 8. Historique */}
+              <div className="pt-2 pb-1">
+                <div className="border-t border-slate-200/80 my-1" />
+              </div>
+
+              {/* Calendrier Éditorial */}
               <button
                 type="button"
-                onClick={() => handleNavClick('history')}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer ${
-                  activeTab === 'history'
-                    ? 'bg-[#c85b28] text-white shadow-xs font-black'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
+                onClick={handleCalendarClick}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-left transition cursor-pointer text-slate-700 hover:bg-slate-100"
               >
-                {isTrialExpired ? <Lock className="w-4 h-4 text-red-500 shrink-0" /> : <History className="w-4 h-4 shrink-0 text-slate-500" />}
-                <span className="flex-1 truncate">Historique des Publications</span>
+                <CalendarDays className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span className="flex-1 truncate">Calendrier Éditorial Commercial</span>
               </button>
 
-              {/* 9. Profil Boutique */}
+              {/* Profil Boutique */}
               <button
                 type="button"
                 onClick={() => handleNavClick('profile')}

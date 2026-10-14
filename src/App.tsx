@@ -177,17 +177,6 @@ export default function App() {
   const [showEditorialCalendarModal, setShowEditorialCalendarModal] = React.useState<boolean>(false);
   const [showMobileMenu, setShowMobileMenu] = React.useState<boolean>(false);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  const [directPaymentModal, setDirectPaymentModal] = React.useState<{
-    isOpen: boolean;
-    planId: string;
-    phone?: string;
-    businessName?: string;
-  }>({
-    isOpen: false,
-    planId: 'plan_mensuel_pro',
-    phone: '',
-    businessName: ''
-  });
 
   // Hook for automated local weekly push notifications
   const { activeAlert: activeWeeklyAlert, dismissAlert: dismissWeeklyAlert } = useWeeklyNotifications(
@@ -357,7 +346,6 @@ export default function App() {
         if (showLegalNoticeModal) { setShowLegalNoticeModal(false); return; }
         if (showDataPrivacySettingsModal) { setShowDataPrivacySettingsModal(false); return; }
         if (showEditorialCalendarModal) { setShowEditorialCalendarModal(false); return; }
-        if (directPaymentModal.isOpen) { setDirectPaymentModal(prev => ({ ...prev, isOpen: false })); return; }
         if (activeTab !== 'home' && viewMode === 'app' && !activeTab.startsWith('admin')) {
           handleCloseView();
         }
@@ -369,7 +357,7 @@ export default function App() {
     activeTab, handleCloseView, viewMode,
     showCGUModal, showPrivacyModal, showTOSModal, showCookiePolicyModal,
     showRefundModal, showLegalNoticeModal, showDataPrivacySettingsModal,
-    showEditorialCalendarModal, directPaymentModal.isOpen
+    showEditorialCalendarModal
   ]);
 
   // Fetch initial application session & data
@@ -1429,15 +1417,12 @@ export default function App() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <ClosingAdsStudioView
+                <ClosingAssistantView
                   currentUser={currentUser}
                   profile={profile}
-                  onSelectContent={(text) => {
-                    navigator.clipboard.writeText(text);
-                  }}
-                  onOpenWhatsAppSupport={() => {
-                    window.open('https://wa.me/221776064596', '_blank');
-                  }}
+                  subscription={subscription}
+                  onNavigateToTab={setActiveTab}
+                  defaultSubTab="ads"
                 />
               </motion.div>
             )}

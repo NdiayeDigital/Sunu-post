@@ -215,7 +215,7 @@ export const RegisterWizardModal: React.FC<RegisterWizardModalProps> = ({
     }
   };
 
-  // Proactive check if phone already has an account
+  // Proactive check if phone already has an account (informational only, non-blocking)
   const checkIdentifierExists = async (val: string, type: 'phone' = 'phone') => {
     const clean = val.trim();
     if (!clean) return;
@@ -230,10 +230,7 @@ export const RegisterWizardModal: React.FC<RegisterWizardModalProps> = ({
         })
       });
       if (data.success && data.exists) {
-        onSwitchToLogin(
-          clean,
-          `Un compte SunuPost existe déjà avec ce numéro (${clean}). Connectez-vous avec votre mot de passe pour accéder à votre espace.`
-        );
+        // Do not force kick out user; just provide gentle notice if needed
       }
     } catch {
       // Ignorer l'erreur réseau ponctuelle
@@ -277,10 +274,8 @@ export const RegisterWizardModal: React.FC<RegisterWizardModalProps> = ({
       });
       if (checkData.success && checkData.exists) {
         setIsSubmitting(false);
-        // Redirection directe vers la page de connexion avec identifiant
-        onSwitchToLogin(
-          phone.trim(),
-          "Vous avez déjà un compte SunuPost ! Connectez-vous avec vos identifiants pour accéder à votre espace."
+        setErrorMessage(
+          `Ce numéro (${phone.trim()}) est déjà associé à un compte. Vous pouvez continuer ou vous connecter avec vos identifiants ci-dessous.`
         );
         return;
       }

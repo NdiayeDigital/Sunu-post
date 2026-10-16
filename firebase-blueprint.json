@@ -114,6 +114,36 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "email", "role"]
+    },
+    "contentIdeas": {
+      "title": "ContentIdea",
+      "description": "Commercial publication ideas and WhatsApp templates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 256 },
+        "objective": { "type": "string", "maxLength": 512 },
+        "body": { "type": "string", "maxLength": 4096 },
+        "callToAction": { "type": "string", "maxLength": 512 },
+        "visualSuggestion": { "type": "string", "maxLength": 1024 },
+        "sectorId": { "type": "string", "maxLength": 64 },
+        "suggestedDay": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "body", "sectorId"]
+    },
+    "notifications": {
+      "title": "NotificationItem",
+      "description": "Platform alerts, reminders, and notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 256 },
+        "message": { "type": "string", "maxLength": 2048 },
+        "status": { "type": "string", "enum": ["SENT", "PENDING", "READ"] },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "status"]
     }
   },
   "firestore": {
@@ -144,6 +174,14 @@
     "/admins/{adminId}": {
       "schema": "admins",
       "description": "Trusted admin whitelist records."
+    },
+    "/contentIdeas/{ideaId}": {
+      "schema": "contentIdeas",
+      "description": "Commercial ideas catalog. Readable by authenticated users."
+    },
+    "/notifications/{notifId}": {
+      "schema": "notifications",
+      "description": "Notifications and reminders for users."
     }
   }
 }

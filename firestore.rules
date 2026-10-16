@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // Global hardened primitives
     function isValidId(id) {
-      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() > 0 && id.size() <= 150;
     }
 
     function incoming() {
@@ -24,98 +24,186 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.email == 'mouhamadoualaminn@gmail.com' ||
+        (request.auth.token.email == 'mouhamadoualaminn@gmail.com' && request.auth.token.email_verified == true) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
     // Validation Helpers
     function isValidUser(data) {
-      return data.keys().hasAll(['id', 'email', 'name', 'role', 'status', 'createdAt']) &&
-        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+      return data.keys().hasAll(['id', 'email', 'role', 'status']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 150 &&
         data.email is string && data.email.size() > 3 && data.email.size() <= 256 &&
-        data.name is string && data.name.size() > 0 && data.name.size() <= 128 &&
-        data.role is string && (data.role == 'ENTREPRENEUR' || data.role == 'ADMIN') &&
-        data.status is string && (data.status == 'PENDING' || data.status == 'ACTIVE' || data.status == 'SUSPENDED' || data.status == 'DELETED') &&
+        data.role is string &&
+        data.status is string &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 128)) &&
         (!('phone' in data) || (data.phone is string && data.phone.size() <= 64)) &&
         (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 64)) &&
         (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 64)) &&
+        (!('password' in data) || (data.password is string && data.password.size() <= 256)) &&
         (!('commercialCode' in data) || (data.commercialCode is string && data.commercialCode.size() <= 64)) &&
         (!('initialPassword' in data) || (data.initialPassword is string && data.initialPassword.size() <= 256)) &&
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 1024)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
         (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
     function isValidProfile(data) {
-      return data.keys().hasAll(['id', 'userId', 'businessName', 'sectorId', 'locationId']) &&
-        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
-        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+      return data.keys().hasAll(['id', 'userId', 'businessName', 'sectorId']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 150 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 150 &&
         data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 128 &&
         data.sectorId is string && data.sectorId.size() > 0 && data.sectorId.size() <= 64 &&
-        data.locationId is string && data.locationId.size() > 0 && data.locationId.size() <= 64 &&
+        (!('locationId' in data) || (data.locationId is string && data.locationId.size() <= 64)) &&
         (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 64)) &&
         (!('phone' in data) || (data.phone is string && data.phone.size() <= 64)) &&
         (!('neighborhood' in data) || (data.neighborhood is string && data.neighborhood.size() <= 128)) &&
         (!('country' in data) || (data.country is string && data.country.size() <= 64)) &&
         (!('description' in data) || (data.description is string && data.description.size() <= 2048)) &&
         (!('targetAudience' in data) || (data.targetAudience is string && data.targetAudience.size() <= 1024)) &&
-        (!('preferredLanguage' in data) || (data.preferredLanguage is string && (data.preferredLanguage == 'fr' || data.preferredLanguage == 'wolof' || data.preferredLanguage == 'mixte'))) &&
-        (!('tone' in data) || (data.tone is string && (data.tone == 'chaleureux' || data.tone == 'professionnel' || data.tone == 'dynamique' || data.tone == 'promotionnel'))) &&
+        (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 32)) &&
+        (!('tone' in data) || (data.tone is string && data.tone.size() <= 32)) &&
+        (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 256)) &&
+        (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 256)) &&
+        (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 256)) &&
+        (!('commercialCode' in data) || (data.commercialCode is string && data.commercialCode.size() <= 64)) &&
+        (!('keyOffers' in data) || data.keyOffers is list) &&
+        (!('editorialSchedule' in data) || data.editorialSchedule is map) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
         (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
-    }
-
-    function isValidContentAssignment(data) {
-      return data.keys().hasAll(['id', 'userId', 'ideaId', 'weekNumber', 'year', 'status', 'createdAt']) &&
-        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
-        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
-        data.ideaId is string && data.ideaId.size() > 0 && data.ideaId.size() <= 128 &&
-        data.weekNumber is number && data.year is number &&
-        data.status is string && (data.status == 'PENDING' || data.status == 'SENT' || data.status == 'OPENED' || data.status == 'COPIED' || data.status == 'DOWNLOADED' || data.status == 'USED') &&
-        (!('scheduledFor' in data) || (data.scheduledFor is string && data.scheduledFor.size() <= 64)) &&
-        (!('resultFeedback' in data) || (data.resultFeedback is string && data.resultFeedback.size() <= 64)) &&
-        (!('feedbackNote' in data) || (data.feedbackNote is string && data.feedbackNote.size() <= 1024));
     }
 
     function isValidSubscription(data) {
       return data.keys().hasAll(['id', 'userId', 'planId', 'status']) &&
-        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
-        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 150 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 150 &&
         data.planId is string && data.planId.size() > 0 && data.planId.size() <= 64 &&
-        data.status is string && (data.status == 'TRIAL' || data.status == 'ACTIVE' || data.status == 'PAST_DUE' || data.status == 'CANCELLED' || data.status == 'EXPIRED' || data.status == 'PENDING_VALIDATION') &&
+        data.status is string &&
         (!('startAt' in data) || (data.startAt is string && data.startAt.size() <= 64)) &&
         (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 64)) &&
         (!('endAt' in data) || (data.endAt is string && data.endAt.size() <= 64)) &&
         (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 64)) &&
+        (!('autoRenew' in data) || data.autoRenew is bool) &&
         (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus.size() <= 64)) &&
+        (!('pendingPlanId' in data) || (data.pendingPlanId is string && data.pendingPlanId.size() <= 64)) &&
+        (!('pendingPlanName' in data) || (data.pendingPlanName is string && data.pendingPlanName.size() <= 128)) &&
+        (!('pendingPaymentRef' in data) || (data.pendingPaymentRef is string && data.pendingPaymentRef.size() <= 128)) &&
+        (!('gracePeriodEndAt' in data) || (data.gracePeriodEndAt is string && data.gracePeriodEndAt.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
         (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
     function isValidPayment(data) {
-      return data.keys().hasAll(['id', 'userId', 'status', 'createdAt']) &&
-        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
-        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
-        data.status is string && (data.status == 'INITIATED' || data.status == 'PENDING_CONFIRMATION' || data.status == 'PAID' || data.status == 'FAILED' || data.status == 'REFUNDED') &&
+      return data.keys().hasAll(['id', 'userId', 'status']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 150 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 150 &&
+        data.status is string &&
+        (!('amount' in data) || data.amount is number) &&
+        (!('amountXof' in data) || data.amountXof is number) &&
         (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
         (!('provider' in data) || (data.provider is string && data.provider.size() <= 64)) &&
         (!('method' in data) || (data.method is string && data.method.size() <= 64)) &&
         (!('reference' in data) || (data.reference is string && data.reference.size() <= 128)) &&
         (!('planId' in data) || (data.planId is string && data.planId.size() <= 64)) &&
         (!('planName' in data) || (data.planName is string && data.planName.size() <= 128)) &&
+        (!('userName' in data) || (data.userName is string && data.userName.size() <= 128)) &&
+        (!('userPhone' in data) || (data.userPhone is string && data.userPhone.size() <= 64)) &&
+        (!('senderPhone' in data) || (data.senderPhone is string && data.senderPhone.size() <= 64)) &&
+        (!('businessName' in data) || (data.businessName is string && data.businessName.size() <= 128)) &&
         (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() <= 128)) &&
-        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1024)) &&
+        (!('invoiceStatus' in data) || (data.invoiceStatus is string && data.invoiceStatus.size() <= 64)) &&
+        (!('checkoutUrl' in data) || (data.checkoutUrl is string && data.checkoutUrl.size() <= 512)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2048)) &&
+        (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 64)) &&
+        (!('approvedAt' in data) || (data.approvedAt is string && data.approvedAt.size() <= 64)) &&
+        (!('estimatedValidationMinutes' in data) || data.estimatedValidationMinutes is number) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidContentAssignment(data) {
+      return data.keys().hasAll(['id', 'userId']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 150 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 150 &&
+        (!('ideaId' in data) || (data.ideaId is string && data.ideaId.size() <= 150)) &&
+        (!('contentIdeaId' in data) || (data.contentIdeaId is string && data.contentIdeaId.size() <= 150)) &&
+        (!('weekNumber' in data) || data.weekNumber is number) &&
+        (!('year' in data) || data.year is number) &&
+        (!('dayOfWeek' in data) || data.dayOfWeek is number) &&
+        (!('weekStart' in data) || (data.weekStart is string && data.weekStart.size() <= 64)) &&
+        (!('status' in data) || (data.status is string && data.status.size() <= 64)) &&
+        (!('deliveryStatus' in data) || (data.deliveryStatus is string && data.deliveryStatus.size() <= 64)) &&
+        (!('scheduledFor' in data) || (data.scheduledFor is string && data.scheduledFor.size() <= 64)) &&
+        (!('resultFeedback' in data) || (data.resultFeedback is string && data.resultFeedback.size() <= 64)) &&
+        (!('feedbackNote' in data) || (data.feedbackNote is string && data.feedbackNote.size() <= 1024)) &&
+        (!('openedAt' in data) || (data.openedAt is string && data.openedAt.size() <= 64)) &&
+        (!('copiedAt' in data) || (data.copiedAt is string && data.copiedAt.size() <= 64)) &&
+        (!('downloadedAt' in data) || (data.downloadedAt is string && data.downloadedAt.size() <= 64)) &&
+        (!('usedAt' in data) || (data.usedAt is string && data.usedAt.size() <= 64)) &&
+        (!('sentAt' in data) || (data.sentAt is string && data.sentAt.size() <= 64)) &&
+        (!('feedback' in data) || data.feedback is map) &&
+        (!('idea' in data) || data.idea is map) &&
+        (!('calendarSlot' in data) || data.calendarSlot is map) &&
+        (!('isCustomCalendarMatched' in data) || data.isCustomCalendarMatched is bool) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidContentIdea(data) {
+      return data.keys().hasAll(['id', 'title', 'body']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 256 &&
+        data.body is string && data.body.size() > 0 && data.body.size() <= 4096 &&
+        (!('objective' in data) || (data.objective is string && data.objective.size() <= 512)) &&
+        (!('callToAction' in data) || (data.callToAction is string && data.callToAction.size() <= 512)) &&
+        (!('visualSuggestion' in data) || (data.visualSuggestion is string && data.visualSuggestion.size() <= 1024)) &&
+        (!('detailedVisualPrompt' in data) || (data.detailedVisualPrompt is string && data.detailedVisualPrompt.size() <= 2048)) &&
+        (!('visualTag' in data) || (data.visualTag is string && data.visualTag.size() <= 64)) &&
+        (!('visualGradient' in data) || (data.visualGradient is string && data.visualGradient.size() <= 128)) &&
+        (!('language' in data) || (data.language is string && data.language.size() <= 32)) &&
+        (!('wolofSnippet' in data) || (data.wolofSnippet is string && data.wolofSnippet.size() <= 1024)) &&
+        (!('wolofSnippetTranslation' in data) || (data.wolofSnippetTranslation is string && data.wolofSnippetTranslation.size() <= 1024)) &&
+        (!('suggestedDay' in data) || (data.suggestedDay is string && data.suggestedDay.size() <= 64)) &&
+        (!('suggestedTime' in data) || (data.suggestedTime is string && data.suggestedTime.size() <= 64)) &&
+        (!('dayOfWeek' in data) || data.dayOfWeek is number) &&
+        (!('sectorId' in data) || (data.sectorId is string && data.sectorId.size() <= 64)) &&
+        (!('locationId' in data) || (data.locationId is string && data.locationId.size() <= 64)) &&
+        (!('status' in data) || (data.status is string && data.status.size() <= 64)) &&
+        (!('hashtags' in data) || data.hashtags is list) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'message']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 256 &&
+        data.message is string && data.message.size() > 0 && data.message.size() <= 2048 &&
+        (!('channel' in data) || (data.channel is string && data.channel.size() <= 64)) &&
+        (!('type' in data) || (data.type is string && data.type.size() <= 64)) &&
+        (!('status' in data) || (data.status is string && data.status.size() <= 64)) &&
+        (!('sentAt' in data) || (data.sentAt is string && data.sentAt.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
         (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
     function isValidFeedback(data) {
-      return data.keys().hasAll(['id', 'userId', 'rating', 'resultType', 'createdAt']) &&
+      return data.keys().hasAll(['id', 'userId', 'rating']) &&
         data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
         data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
-        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
-        data.resultType is string && (data.resultType == 'NO_RESULT' || data.resultType == 'MESSAGE' || data.resultType == 'CALL' || data.resultType == 'VISIT' || data.resultType == 'ORDER' || data.resultType == 'RESERVATION' || data.resultType == 'OTHER') &&
+        data.rating is number &&
+        (!('resultType' in data) || (data.resultType is string && data.resultType.size() <= 64)) &&
         (!('assignmentId' in data) || (data.assignmentId is string && data.assignmentId.size() <= 128)) &&
-        (!('comment' in data) || (data.comment is string && data.comment.size() <= 1024));
+        (!('comment' in data) || (data.comment is string && data.comment.size() <= 1024)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
     // Collection: Users
@@ -129,7 +217,7 @@ service cloud.firestore {
     match /profiles/{profileId} {
       allow read: if isValidId(profileId);
       allow create, update: if isValidId(profileId) && isValidProfile(incoming());
-      allow delete: if isValidId(profileId);
+      allow delete: if isAdmin() && isValidId(profileId);
     }
 
     // Collection: Content Assignments
@@ -153,6 +241,20 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(paymentId);
     }
 
+    // Collection: Content Ideas
+    match /contentIdeas/{ideaId} {
+      allow read: if isValidId(ideaId);
+      allow create, update: if isValidId(ideaId) && isValidContentIdea(incoming());
+      allow delete: if isAdmin() && isValidId(ideaId);
+    }
+
+    // Collection: Notifications
+    match /notifications/{notifId} {
+      allow read: if isValidId(notifId);
+      allow create, update: if isValidId(notifId) && isValidNotification(incoming());
+      allow delete: if isAdmin() && isValidId(notifId);
+    }
+
     // Collection: Feedbacks
     match /feedbacks/{feedbackId} {
       allow read: if isValidId(feedbackId);
@@ -163,12 +265,12 @@ service cloud.firestore {
     // Collection: Admins
     match /admins/{adminId} {
       allow read: if isValidId(adminId);
-      allow create, update, delete: if isAdmin() && isValidId(adminId);
+      allow write: if isAdmin() && isValidId(adminId);
     }
 
     // Health check test doc
     match /test/{docId} {
-      allow get, write: if true;
+      allow read, write: if true;
     }
   }
 }

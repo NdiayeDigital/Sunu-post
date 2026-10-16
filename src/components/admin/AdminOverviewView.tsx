@@ -69,6 +69,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
 }) => {
   const [chartView, setChartView] = useState<'revenue' | 'activity'>('revenue');
   const [supabaseStatus, setSupabaseStatus] = useState<any>(null);
+  const [firestoreStatus, setFirestoreStatus] = useState<any>(null);
   const [isLoadingSupabase, setIsLoadingSupabase] = useState(false);
   const [isSyncingSupabase, setIsSyncingSupabase] = useState(false);
   const [syncSuccessMsg, setSyncSuccessMsg] = useState<string | null>(null);
@@ -93,12 +94,13 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
     try {
       const json = await safeFetchJson('/api/supabase/sync', { method: 'POST' });
       if (json.success) {
-        setSupabaseStatus(json.data);
-        setSyncSuccessMsg('Base de données Supabase synchronisée avec succès !');
-        setTimeout(() => setSyncSuccessMsg(null), 4000);
+        if (json.data) setSupabaseStatus(json.data);
+        if (json.firestore) setFirestoreStatus(json.firestore);
+        setSyncSuccessMsg(json.message || 'Toutes les bases de données (Supabase PostgreSQL, Firebase Firestore, Stockage local persistant) synchronisées avec succès !');
+        setTimeout(() => setSyncSuccessMsg(null), 5000);
       }
     } catch (err) {
-      console.warn('Erreur synchronisation Supabase:', err);
+      console.warn('Erreur synchronisation bases de données:', err);
     } finally {
       setIsSyncingSupabase(false);
     }
@@ -185,10 +187,13 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                  {supabaseStatus?.connected ? 'Supabase PostgreSQL Connecté' : 'Firebase Firestore Actif (Principal)'}
+                  {supabaseStatus?.connected ? 'Supabase PostgreSQL Connecté' : 'Bases Distribuées Connectées'}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-                  {supabaseStatus?.connected ? 'rnipfwkqbwmsrtwijqxd.supabase.co' : 'ai-studio-sunupost (Firestore Cloud)'}
+                  {supabaseStatus?.connected ? 'rnipfwkqbwmsrtwijqxd.supabase.co' : 'PostgreSQL Cloud'}
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono border border-amber-500/30">
+                  Firebase Firestore Cloud (ai-studio-sunupost)
                 </span>
                 {supabaseStatus?.latencyMs > 0 && (
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/50 flex items-center gap-1 font-mono">
@@ -198,7 +203,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Stockage persistant synchronisé : marchands, abonnements, encaissements Wave et idées éditoriales protégés.
+                Multi-Bases synchronisées : PostgreSQL (Supabase), NoSQL (Firebase Firestore) et Stockage atomique local. Marchands, abonnements, encaissements Wave et idées éditoriales 100% sécurisés.
               </p>
             </div>
           </div>

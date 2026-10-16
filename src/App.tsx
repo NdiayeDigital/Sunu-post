@@ -323,6 +323,35 @@ export default function App() {
     }
   }, [viewMode, currentUser, subscription, activeTab]);
 
+  // Synchronisation dynamique en temps réel entre la console Super Admin et l'espace Commerçant
+  // Détecte automatiquement l'approbation du paiement par l'administrateur sans forcer le rechargement
+  React.useEffect(() => {
+    if (viewMode === 'app' && currentUser?.role !== 'ADMIN' && currentUser?.id) {
+      const isPending = subscription?.paymentStatus === 'PENDING_ADMIN' || subscription?.status === 'PENDING_VALIDATION';
+      if (!isPending) return;
+
+      const interval = setInterval(async () => {
+        try {
+          const json = await safeFetchJson(`/api/auth/me?userId=${currentUser.id}`, {
+            headers: { 'x-user-id': currentUser.id }
+          });
+          if (json.success && json.data?.subscription) {
+            const remoteSub = json.data.subscription;
+            if (remoteSub.status === 'ACTIVE' || remoteSub.paymentStatus === 'APPROVED') {
+              setSubscription(remoteSub);
+              if (json.data.user) setCurrentUser(json.data.user);
+              if (json.data.profile) setProfile(json.data.profile);
+            }
+          }
+        } catch {
+          // Ignorer les micro-coupures réseau
+        }
+      }, 5000);
+
+      return () => clearInterval(interval);
+    }
+  }, [viewMode, currentUser?.id, currentUser?.role, subscription?.paymentStatus, subscription?.status]);
+
   // Always scroll to top when changing tabs or views
   React.useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -1098,8 +1127,21 @@ export default function App() {
     }
   };
 
-  // If in landing page view mode, show LandingView
-  if (viewMode === 'landing') {
+  // Contrôle d'accès strict : Seul un utilisateur commerçant inscrit et connecté (ou le Super Admin) peut accéder à la console applicative
+  const isAuthenticatedMerchant = Boolean(
+    currentUser &&
+    currentUser.id &&
+    currentUser.id !== 'usr_guest_visitor' &&
+    currentUser.id !== 'usr_guest_demo' &&
+    !currentUser.name?.toLowerCase().includes('invité') &&
+    (currentUser.phone || currentUser.email) &&
+    currentUser.role !== 'ADMIN'
+  );
+
+  const isAdminView = currentUser.role === 'ADMIN' || activeTab.startsWith('admin');
+
+  // Si on est en mode landing, ou si le visiteur n'est ni commerçant connecté ni administrateur, renvoi strict à la vitrine d'accueil
+  if (viewMode === 'landing' || (!isAdminView && !isAuthenticatedMerchant)) {
     return (
       <LandingView
         onCompleteRegistration={handleCompleteRegistration}
@@ -1165,8 +1207,6 @@ export default function App() {
       </div>
     );
   }
-
-  const isAdminView = currentUser.role === 'ADMIN' || activeTab.startsWith('admin');
 
   if (isAdminView) {
     return (

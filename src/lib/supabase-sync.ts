@@ -374,11 +374,129 @@ export async function ensureTablesExist(p: Pool): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS public.content_ideas (
+        id VARCHAR(120) PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        objective TEXT,
+        body TEXT,
+        call_to_action TEXT,
+        visual_suggestion TEXT,
+        language VARCHAR(50) DEFAULT 'mixte',
+        suggested_day VARCHAR(50),
+        sector_id VARCHAR(100),
+        status VARCHAR(50) DEFAULT 'ACTIVE',
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS public.content_assignments (
+        id VARCHAR(120) PRIMARY KEY,
+        content_idea_id VARCHAR(120),
+        user_id VARCHAR(120),
+        week_start VARCHAR(64),
+        delivery_status VARCHAR(50) DEFAULT 'PENDING',
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS public.notifications (
+        id VARCHAR(120) PRIMARY KEY,
+        user_id VARCHAR(120),
+        title VARCHAR(255),
+        message TEXT,
+        channel VARCHAR(50) DEFAULT 'WHATSAPP',
+        type VARCHAR(50) DEFAULT 'REMINDER',
+        status VARCHAR(50) DEFAULT 'SENT',
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
       ALTER TABLE public.users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255);
     `);
-    console.log('[Supabase] Schéma PostgreSQL initialisé avec succès.');
+    console.log('[Supabase] Schéma PostgreSQL complet initialisé avec succès.');
   } catch (err: any) {
     console.warn('[Supabase] Initialisation schéma:', err.message);
+  }
+}
+
+export async function saveContentIdeaToSupabase(idea: any): Promise<void> {
+  try {
+    const p = getSupabasePool();
+    if (!p || !idea || !idea.id) return;
+    await p.query(`
+      INSERT INTO public.content_ideas (id, title, objective, body, call_to_action, visual_suggestion, language, suggested_day, sector_id, status, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+      ON CONFLICT (id) DO UPDATE SET
+        title = EXCLUDED.title,
+        objective = EXCLUDED.objective,
+        body = EXCLUDED.body,
+        call_to_action = EXCLUDED.call_to_action,
+        visual_suggestion = EXCLUDED.visual_suggestion,
+        language = EXCLUDED.language,
+        suggested_day = EXCLUDED.suggested_day,
+        sector_id = EXCLUDED.sector_id,
+        status = EXCLUDED.status,
+        updated_at = NOW();
+    `, [
+      idea.id,
+      idea.title || 'Publication SunuPost',
+      idea.objective || '',
+      idea.body || '',
+      idea.callToAction || '',
+      idea.visualSuggestion || '',
+      idea.language || 'mixte',
+      idea.suggestedDay || 'Mardi',
+      idea.sectorId || 'sec_mode',
+      idea.status || 'ACTIVE',
+      idea.createdAt || new Date().toISOString()
+    ]);
+  } catch (err: any) {
+    console.warn('[Supabase] Failed to sync content idea:', err.message);
+  }
+}
+
+export async function saveContentAssignmentToSupabase(assignment: any): Promise<void> {
+  try {
+    const p = getSupabasePool();
+    if (!p || !assignment || !assignment.id) return;
+    await p.query(`
+      INSERT INTO public.content_assignments (id, content_idea_id, user_id, week_start, delivery_status, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      ON CONFLICT (id) DO UPDATE SET
+        delivery_status = EXCLUDED.delivery_status,
+        updated_at = NOW();
+    `, [
+      assignment.id,
+      assignment.contentIdeaId || (assignment as any).ideaId || '',
+      assignment.userId || '',
+      assignment.weekStart || new Date().toISOString().split('T')[0],
+      assignment.deliveryStatus || 'PENDING',
+      assignment.createdAt || new Date().toISOString()
+    ]);
+  } catch (err: any) {
+    console.warn('[Supabase] Failed to sync content assignment:', err.message);
+  }
+}
+
+export async function saveNotificationToSupabase(notif: any): Promise<void> {
+  try {
+    const p = getSupabasePool();
+    if (!p || !notif || !notif.id) return;
+    await p.query(`
+      INSERT INTO public.notifications (id, user_id, title, message, channel, type, status, created_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      ON CONFLICT (id) DO NOTHING;
+    `, [
+      notif.id,
+      notif.userId || '',
+      notif.title || 'Notification SunuPost',
+      notif.message || notif.details || '',
+      notif.channel || 'WHATSAPP',
+      notif.type || 'REMINDER',
+      notif.status || 'SENT',
+      notif.createdAt || new Date().toISOString()
+    ]);
+  } catch (err: any) {
+    console.warn('[Supabase] Failed to sync notification:', err.message);
   }
 }
 

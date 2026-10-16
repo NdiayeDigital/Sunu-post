@@ -72,6 +72,9 @@ import {
   saveUserToSupabase,
   saveBusinessProfileToSupabase,
   saveAuditLogToSupabase,
+  saveContentIdeaToSupabase,
+  saveContentAssignmentToSupabase,
+  saveNotificationToSupabase,
   loadInitialDataFromSupabase,
   enableAllSupabaseRowLevelSecurity
 } from './src/lib/supabase-sync.ts';
@@ -88,7 +91,12 @@ import {
   syncUserToFirestore,
   syncProfileToFirestore,
   syncSubscriptionToFirestore,
-  syncPaymentToFirestore
+  syncPaymentToFirestore,
+  syncContentIdeaToFirestore,
+  syncContentAssignmentToFirestore,
+  syncNotificationToFirestore,
+  syncAllDatabasesToFirestore,
+  checkFirestoreStatus
 } from './src/lib/firebase-admin.ts';
 
 // Persistent Local Database Store
@@ -756,6 +764,18 @@ function savePersistedDatabase(): void {
           for (const py of payments) {
             await savePaymentToSupabase(py);
             await syncPaymentToFirestore(py);
+          }
+          for (const idea of contentIdeas) {
+            await saveContentIdeaToSupabase(idea);
+            await syncContentIdeaToFirestore(idea);
+          }
+          for (const assign of assignments) {
+            await saveContentAssignmentToSupabase(assign);
+            await syncContentAssignmentToFirestore(assign);
+          }
+          for (const notif of notifications.slice(0, 50)) {
+            await saveNotificationToSupabase(notif);
+            await syncNotificationToFirestore(notif);
           }
         } catch (syncErr: any) {
           console.warn('[Database Sync] Background sync notice:', syncErr.message);
@@ -1919,9 +1939,10 @@ app.use((req, res, next) => {
     }
   });
 
-  // Supabase Manual/Periodic Sync
+  // Synchronisation globale de toutes les bases de données (Supabase PostgreSQL + Firebase Firestore + Stockage local)
   app.post('/api/supabase/sync', async (req, res) => {
     try {
+      // 1. Synchronisation vers Supabase PostgreSQL
       for (const u of users) {
         await saveUserToSupabase(u);
       }
@@ -1934,15 +1955,147 @@ app.use((req, res, next) => {
       for (const py of payments) {
         await savePaymentToSupabase(py);
       }
-      const health = await checkSupabaseHealth();
+      for (const idea of contentIdeas) {
+        await saveContentIdeaToSupabase(idea);
+      }
+      for (const assign of assignments) {
+        await saveContentAssignmentToSupabase(assign);
+      }
+      for (const notif of notifications.slice(0, 50)) {
+        await saveNotificationToSupabase(notif);
+      }
+
+      // 2. Synchronisation vers Firebase Firestore
+      const firestoreResult = await syncAllDatabasesToFirestore({
+        users,
+        profiles,
+        subscriptions,
+        payments,
+        contentIdeas,
+        assignments,
+        notifications
+      });
+
+      // 3. Sauvegarde locale persistante
+      savePersistedDatabase();
+
+      // 4. Bilans de santé
+      const [supaHealth, fireHealth] = await Promise.all([
+        checkSupabaseHealth(),
+        checkFirestoreStatus()
+      ]);
+
       res.json({
         success: true,
-        message: 'Synchronisation complète avec Supabase réussie',
-        data: health
+        message: 'Toutes les bases de données (Supabase PostgreSQL, Firebase Firestore, Stockage local persistant) sont synchronisées avec succès !',
+        data: supaHealth,
+        firestore: {
+          ...fireHealth,
+          synced: firestoreResult.synced
+        },
+        counts: {
+          users: users.length,
+          profiles: profiles.length,
+          subscriptions: subscriptions.length,
+          payments: payments.length,
+          contentIdeas: contentIdeas.length,
+          assignments: assignments.length
+        }
       });
     } catch (err: any) {
-      console.error('[Supabase Sync Error]:', err?.message || err);
-      res.status(500).json({ success: false, error: { message: 'Erreur lors de la synchronisation Supabase' } });
+      console.error('[Multi-Database Sync Error]:', err?.message || err);
+      res.status(500).json({ success: false, error: { message: 'Erreur lors de la synchronisation multi-bases' } });
+    }
+  });
+
+  // Alias explicite pour la console administrateur
+  app.post('/api/admin/sync-all-databases', requireAdmin, async (req, res) => {
+    try {
+      for (const u of users) await saveUserToSupabase(u);
+      for (const p of profiles) await saveBusinessProfileToSupabase(p);
+      for (const s of subscriptions) await saveSubscriptionToSupabase(s);
+      for (const py of payments) await savePaymentToSupabase(py);
+      for (const idea of contentIdeas) await saveContentIdeaToSupabase(idea);
+      for (const assign of assignments) await saveContentAssignmentToSupabase(assign);
+      for (const notif of notifications.slice(0, 50)) await saveNotificationToSupabase(notif);
+
+      const firestoreResult = await syncAllDatabasesToFirestore({
+        users,
+        profiles,
+        subscriptions,
+        payments,
+        contentIdeas,
+        assignments,
+        notifications
+      });
+
+      savePersistedDatabase();
+
+      const [supaHealth, fireHealth] = await Promise.all([
+        checkSupabaseHealth(),
+        checkFirestoreStatus()
+      ]);
+
+      res.json({
+        success: true,
+        message: 'Synchronisation globale de toutes les bases de données effectuée avec succès !',
+        supabase: supaHealth,
+        firestore: {
+          ...fireHealth,
+          synced: firestoreResult.synced
+        },
+        counts: {
+          users: users.length,
+          profiles: profiles.length,
+          subscriptions: subscriptions.length,
+          payments: payments.length,
+          contentIdeas: contentIdeas.length,
+          assignments: assignments.length
+        }
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: { message: err?.message || 'Erreur synchronisation globale' } });
+    }
+  });
+
+  // Purge totale des fausses données et remise à zéro propre pour le lancement commercial
+  app.post('/api/admin/purge-mock-data', requireAdmin, (req, res) => {
+    try {
+      const adminUser = users.find(u => u.role === 'ADMIN') || INITIAL_USERS[0];
+      users = [adminUser];
+      profiles = [];
+      subscriptions = [];
+      payments = [];
+      assignments = [];
+      notifications = [];
+      usageEvents = [];
+      auditLogs = [
+        {
+          id: 'log_launch_ready_' + Date.now(),
+          actorId: adminUser.id,
+          actorEmail: adminUser.email,
+          action: 'PLATFORM_OFFICIAL_CLEAN_BOOT',
+          entityType: 'System',
+          entityId: 'sys_sunupost_prod',
+          details: 'Toutes les fausses données de test ont été purgées avec succès. Plateforme prête pour le lancement officiel.',
+          createdAt: new Date().toISOString()
+        }
+      ];
+      savePersistedDatabase();
+      res.json({
+        success: true,
+        message: 'Toutes les fausses données ont été supprimées avec succès. Seul le Super Administrateur est conservé.',
+        counts: {
+          users: users.length,
+          profiles: profiles.length,
+          subscriptions: subscriptions.length,
+          payments: payments.length,
+          assignments: assignments.length,
+          contentIdeas: contentIdeas.length
+        }
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: { message: err?.message || 'Erreur lors de la purge' } });
     }
   });
 
